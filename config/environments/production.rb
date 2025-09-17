@@ -56,13 +56,13 @@ Rails.application.configure do
   # Email delivery configuration for production
   # Raise delivery errors in production for better debugging
   config.action_mailer.raise_delivery_errors = true
-  
+
   # Set host to be used by links generated in mailer templates
-  config.action_mailer.default_url_options = { 
-    host: ENV.fetch('MAILER_HOST', 'yourdomain.com'),
-    protocol: 'https'
+  config.action_mailer.default_url_options = {
+    host: ENV.fetch("MAILER_HOST", "yourdomain.com"),
+    protocol: "https"
   }
-  
+
   # SMTP configuration is handled in config/initializers/mailer.rb
   # Make sure to set the following environment variables in production:
   # - SMTP_ADDRESS (e.g., smtp.gmail.com)

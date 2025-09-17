@@ -47,7 +47,7 @@ RSpec.describe Devise::RegistrationsController, type: :controller do
         patch :update, params: valid_params
         expect(response).to have_http_status(:redirect)
         expect(response).to redirect_to(root_path)
-        
+
         user.reload
         expect(user.valid_password?(new_password)).to be true
       end

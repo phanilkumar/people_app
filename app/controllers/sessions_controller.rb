@@ -52,7 +52,7 @@ class SessionsController < Devise::SessionsController
   def failure
     if warden_options[:scope] == :user
       user = User.find_by(email: params[:user][:email]) if params[:user] && params[:user][:email].present?
-      
+
       if user&.access_locked?
         remaining_time = user.remaining_lock_time
         if remaining_time > 0

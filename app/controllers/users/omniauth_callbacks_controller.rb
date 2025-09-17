@@ -1,16 +1,16 @@
 class Users::OmniauthCallbacksController < Devise::OmniauthCallbacksController
   def google_oauth2
     # You need to implement the method below in your model (e.g. app/models/user.rb)
-    result = User.from_omniauth(request.env['omniauth.auth'])
+    result = User.from_omniauth(request.env["omniauth.auth"])
     @user = result[:user]
     status = result[:status]
-    oauth_source = request.env['omniauth.params']['oauth_source'] # Get the source from OAuth params
+    oauth_source = request.env["omniauth.params"]["oauth_source"] # Get the source from OAuth params
 
     if @user.persisted?
       case status
       when :existing
         # User already exists with this OAuth provider
-        if oauth_source == 'signup'
+        if oauth_source == "signup"
           # User tried to sign up but account already exists - redirect to login
           flash[:alert] = "An account with this email already exists. Please sign in with Google instead."
           redirect_to new_user_session_path
@@ -25,11 +25,11 @@ class Users::OmniauthCallbacksController < Devise::OmniauthCallbacksController
         sign_in_and_redirect @user, event: :authentication
       when :new
         # New user account created
-        flash[:notice] = I18n.t 'devise.omniauth_callbacks.success', kind: 'Google'
+        flash[:notice] = I18n.t "devise.omniauth_callbacks.success", kind: "Google"
         sign_in_and_redirect @user, event: :authentication
       end
     else
-      session['devise.google_data'] = request.env['omniauth.auth'].except(:extra) # Removing extra as it can overflow some session stores
+      session["devise.google_data"] = request.env["omniauth.auth"].except(:extra) # Removing extra as it can overflow some session stores
       redirect_to new_user_registration_url, alert: @user.errors.full_messages.join("\n")
     end
   rescue => e
@@ -43,6 +43,3 @@ class Users::OmniauthCallbacksController < Devise::OmniauthCallbacksController
     redirect_to root_path
   end
 end
-
-
-

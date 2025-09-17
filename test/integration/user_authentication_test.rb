@@ -4,7 +4,7 @@ class UserAuthenticationTest < ActionDispatch::IntegrationTest
   test "should allow user to sign up" do
     get new_user_registration_path
     assert_response :success
-    
+
     post user_registration_path, params: {
       user: {
         email: "test@example.com",
@@ -12,7 +12,7 @@ class UserAuthenticationTest < ActionDispatch::IntegrationTest
         password_confirmation: "password123"
       }
     }
-    
+
     assert_redirected_to root_path
     follow_redirect!
     assert_response :success
@@ -25,22 +25,22 @@ class UserAuthenticationTest < ActionDispatch::IntegrationTest
       password: "password123",
       password_confirmation: "password123"
     )
-    
+
     # Sign in
     get new_user_session_path
     assert_response :success
-    
+
     post user_session_path, params: {
       user: {
         email: "test@example.com",
         password: "password123"
       }
     }
-    
+
     assert_redirected_to root_path
     follow_redirect!
     assert_response :success
-    
+
     # Sign out
     delete destroy_user_session_path
     assert_redirected_to root_path

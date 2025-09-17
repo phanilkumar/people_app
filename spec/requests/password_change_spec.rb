@@ -33,7 +33,7 @@ RSpec.describe 'Password Change Integration', type: :request do
         patch user_registration_path, params: valid_params
         expect(response).to have_http_status(:redirect)
         expect(response).to redirect_to(root_path)
-        
+
         # Verify password was actually changed
         user.reload
         expect(user.valid_password?(new_password)).to be true
@@ -171,7 +171,7 @@ RSpec.describe 'Password Change Integration', type: :request do
         expect {
           post user_password_path, params: { user: { email: user.email } }
         }.to change { ActionMailer::Base.deliveries.count }.by(1)
-        
+
         expect(response).to have_http_status(:redirect)
         expect(response).to redirect_to(new_user_session_path)
       end
@@ -202,7 +202,7 @@ RSpec.describe 'Password Change Integration', type: :request do
 
         expect(response).to have_http_status(:redirect)
         expect(response).to redirect_to(root_path)
-        
+
         user.reload
         expect(user.valid_password?(new_password)).to be true
       end

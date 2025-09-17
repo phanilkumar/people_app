@@ -7,7 +7,7 @@ RSpec.describe 'Password Validation Edge Cases', type: :model do
     let(:base_password) { 'TestPass123' }
 
     context 'with various special characters' do
-      special_chars = ['!', '@', '#', '$', '%', '^', '&', '*', '(', ')', '_', '+', '-', '=', '[', ']', '{', '}', ';', ':', '"', '\\', '|', ',', '.', '<', '>', '/', '?']
+      special_chars = [ '!', '@', '#', '$', '%', '^', '&', '*', '(', ')', '_', '+', '-', '=', '[', ']', '{', '}', ';', ':', '"', '\\', '|', ',', '.', '<', '>', '/', '?' ]
 
       special_chars.each do |char|
         it "accepts password with #{char} special character" do
