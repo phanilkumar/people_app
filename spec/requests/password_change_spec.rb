@@ -12,7 +12,7 @@ RSpec.describe 'Password Change Integration', type: :request do
     it 'renders the edit user page' do
       get edit_user_registration_path
       expect(response).to have_http_status(:success)
-      expect(response.body).to include('Edit User')
+      expect(response.body).to include('Edit Profile')
     end
   end
 

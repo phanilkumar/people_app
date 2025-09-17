@@ -54,7 +54,7 @@ RSpec.describe Devise::RegistrationsController, type: :controller do
 
       it 'sets flash notice' do
         patch :update, params: valid_params
-        expect(flash[:notice]).to eq('Your account has been updated successfully')
+        expect(flash[:notice]).to eq('Your account has been updated successfully.')
       end
     end
 

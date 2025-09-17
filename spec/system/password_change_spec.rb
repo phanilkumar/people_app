@@ -16,16 +16,16 @@ RSpec.describe 'Password Change System', type: :system do
     it 'allows user to successfully change password' do
       visit edit_user_registration_path
 
-      expect(page).to have_content('Edit User')
+      expect(page).to have_content('Edit Profile')
       expect(page).to have_field('Current password')
 
       fill_in 'Current password', with: current_password
-      fill_in 'New password', with: 'NewValidPass123!'
-      fill_in 'Confirm new password', with: 'NewValidPass123!'
+      fill_in 'Password', with: 'NewValidPass123!'
+      fill_in 'Password confirmation', with: 'NewValidPass123!'
 
       click_button 'Update'
 
-      expect(page).to have_content('Your account has been updated successfully')
+      expect(page).to have_content('Your account has been updated successfully.')
       expect(page).to have_current_path(root_path)
 
       # Verify password was actually changed
@@ -38,8 +38,8 @@ RSpec.describe 'Password Change System', type: :system do
       visit edit_user_registration_path
 
       fill_in 'Current password', with: 'WrongPassword123!'
-      fill_in 'New password', with: 'NewValidPass123!'
-      fill_in 'Confirm new password', with: 'NewValidPass123!'
+      fill_in 'Password', with: 'NewValidPass123!'
+      fill_in 'Password confirmation', with: 'NewValidPass123!'
 
       click_button 'Update'
 
@@ -51,8 +51,8 @@ RSpec.describe 'Password Change System', type: :system do
       visit edit_user_registration_path
 
       fill_in 'Current password', with: current_password
-      fill_in 'New password', with: current_password
-      fill_in 'Confirm new password', with: current_password
+      fill_in 'Password', with: current_password
+      fill_in 'Password confirmation', with: current_password
 
       click_button 'Update'
 
@@ -64,8 +64,8 @@ RSpec.describe 'Password Change System', type: :system do
       visit edit_user_registration_path
 
       fill_in 'Current password', with: current_password
-      fill_in 'New password', with: 'NewValidPass123!'
-      fill_in 'Confirm new password', with: 'DifferentPass123!'
+      fill_in 'Password', with: 'NewValidPass123!'
+      fill_in 'Password confirmation', with: 'DifferentPass123!'
 
       click_button 'Update'
 
@@ -77,8 +77,8 @@ RSpec.describe 'Password Change System', type: :system do
       visit edit_user_registration_path
 
       fill_in 'Current password', with: current_password
-      fill_in 'New password', with: 'weak'
-      fill_in 'Confirm new password', with: 'weak'
+      fill_in 'Password', with: 'weak'
+      fill_in 'Password confirmation', with: 'weak'
 
       click_button 'Update'
 
@@ -91,8 +91,8 @@ RSpec.describe 'Password Change System', type: :system do
 
       # Test password without uppercase
       fill_in 'Current password', with: current_password
-      fill_in 'New password', with: 'lowercase123!'
-      fill_in 'Confirm new password', with: 'lowercase123!'
+      fill_in 'Password', with: 'lowercase123!'
+      fill_in 'Password confirmation', with: 'lowercase123!'
 
       click_button 'Update'
 
@@ -104,8 +104,8 @@ RSpec.describe 'Password Change System', type: :system do
       visit edit_user_registration_path
 
       fill_in 'Current password', with: current_password
-      fill_in 'New password', with: 'VeryLongPassword123!'
-      fill_in 'Confirm new password', with: 'VeryLongPassword123!'
+      fill_in 'Password', with: 'VeryLongPassword123!'
+      fill_in 'Password confirmation', with: 'VeryLongPassword123!'
 
       click_button 'Update'
 
@@ -150,8 +150,8 @@ RSpec.describe 'Password Change System', type: :system do
 
         expect(page).to have_content('Change your password')
 
-        fill_in 'New password', with: 'ResetPass123!'
-        fill_in 'Confirm new password', with: 'ResetPass123!'
+        fill_in 'Password', with: 'ResetPass123!'
+        fill_in 'Password confirmation', with: 'ResetPass123!'
 
         click_button 'Change my password'
 
