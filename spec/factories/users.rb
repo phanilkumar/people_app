@@ -15,6 +15,10 @@ FactoryBot.define do
       failed_attempts { 7 }
     end
 
+    trait :confirmed do
+      confirmed_at { Time.current }
+    end
+
     trait :with_oauth do
       provider { "google_oauth2" }
       uid { Faker::Number.unique.number(digits: 10).to_s }
