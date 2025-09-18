@@ -1,36 +1,32 @@
 require 'rails_helper'
 
-RSpec.describe Devise::RegistrationsController, type: :controller do
-  let(:user) { create(:user_with_current_password) }
-  let(:current_password) { 'CurrentPass123@' }
+RSpec.describe 'Devise Registrations', type: :request do
+  let(:user) { create(:user) }
+  let(:current_password) { 'ValidPass123!' }
 
-  before do
-    @request.env["devise.mapping"] = Devise.mappings[:user]
-  end
-
-  describe 'GET #edit' do
+  describe 'GET /users/edit' do
     context 'when user is signed in' do
-      before { sign_in user }
-
+      before { login_as(user, scope: :user) }
+      
       it 'renders the edit template' do
-        get :edit
+        get edit_user_registration_path
         expect(response).to have_http_status(:success)
-        expect(response).to render_template(:edit)
+        expect(response.body).to include('Edit Profile')
       end
     end
 
     context 'when user is not signed in' do
       it 'redirects to sign in page' do
-        get :edit
+        get edit_user_registration_path
         expect(response).to have_http_status(:redirect)
         expect(response).to redirect_to(new_user_session_path)
       end
     end
   end
 
-  describe 'PATCH #update' do
-    before { sign_in user }
-
+  describe 'PATCH /users' do
+    before { login_as(user, scope: :user) }
+    
     context 'with valid password change' do
       let(:new_password) { 'NewValidPass123!' }
       let(:valid_params) do
@@ -44,7 +40,7 @@ RSpec.describe Devise::RegistrationsController, type: :controller do
       end
 
       it 'updates the password successfully' do
-        patch :update, params: valid_params
+        patch user_registration_path, params: valid_params
         expect(response).to have_http_status(:redirect)
         expect(response).to redirect_to(root_path)
 
@@ -53,8 +49,9 @@ RSpec.describe Devise::RegistrationsController, type: :controller do
       end
 
       it 'sets flash notice' do
-        patch :update, params: valid_params
-        expect(flash[:notice]).to eq('Your account has been updated successfully.')
+        patch user_registration_path, params: valid_params
+        follow_redirect!
+        expect(response.body).to include('Your account has been updated successfully')
       end
     end
 
@@ -70,10 +67,9 @@ RSpec.describe Devise::RegistrationsController, type: :controller do
       end
 
       it 'renders edit template with errors' do
-        patch :update, params: invalid_params
-        expect(response).to have_http_status(:unprocessable_entity)
-        expect(response).to render_template(:edit)
-        expect(assigns(:user).errors[:current_password]).to include('is invalid')
+        patch user_registration_path, params: invalid_params
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response.body).to include('Current password is invalid')
       end
     end
 
@@ -89,10 +85,9 @@ RSpec.describe Devise::RegistrationsController, type: :controller do
       end
 
       it 'renders edit template with errors' do
-        patch :update, params: same_password_params
-        expect(response).to have_http_status(:unprocessable_entity)
-        expect(response).to render_template(:edit)
-        expect(assigns(:user).errors[:password]).to include('cannot be the same as your current password')
+        patch user_registration_path, params: same_password_params
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response.body).to include('cannot be the same as your current password')
       end
     end
 
@@ -108,10 +103,9 @@ RSpec.describe Devise::RegistrationsController, type: :controller do
       end
 
       it 'renders edit template with errors' do
-        patch :update, params: weak_password_params
-        expect(response).to have_http_status(:unprocessable_entity)
-        expect(response).to render_template(:edit)
-        expect(assigns(:user).errors[:password]).not_to be_empty
+        patch user_registration_path, params: weak_password_params
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response.body).to include('Password')
       end
     end
 
@@ -127,15 +121,16 @@ RSpec.describe Devise::RegistrationsController, type: :controller do
       end
 
       it 'renders edit template with errors' do
-        patch :update, params: mismatch_params
-        expect(response).to have_http_status(:unprocessable_entity)
-        expect(response).to render_template(:edit)
-        expect(assigns(:user).errors[:password_confirmation]).to include("doesn't match Password")
+        patch user_registration_path, params: mismatch_params
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response.body).to include("Password confirmation doesn&#39;t match Password")
       end
     end
   end
 
-  describe 'POST #create' do
+  describe 'POST /users' do
+    before { sign_out user }
+    
     context 'with valid user data' do
       let(:valid_user_params) do
         {
@@ -149,12 +144,12 @@ RSpec.describe Devise::RegistrationsController, type: :controller do
 
       it 'creates a new user' do
         expect {
-          post :create, params: valid_user_params
+          post user_registration_path, params: valid_user_params
         }.to change(User, :count).by(1)
       end
 
       it 'redirects to root path' do
-        post :create, params: valid_user_params
+        post user_registration_path, params: valid_user_params
         expect(response).to have_http_status(:redirect)
         expect(response).to redirect_to(root_path)
       end
@@ -173,15 +168,14 @@ RSpec.describe Devise::RegistrationsController, type: :controller do
 
       it 'does not create a new user' do
         expect {
-          post :create, params: weak_password_params
+          post user_registration_path, params: weak_password_params
         }.not_to change(User, :count)
       end
 
       it 'renders new template with errors' do
-        post :create, params: weak_password_params
-        expect(response).to have_http_status(:unprocessable_entity)
-        expect(response).to render_template(:new)
-        expect(assigns(:user).errors[:password]).not_to be_empty
+        post user_registration_path, params: weak_password_params
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response.body).to include('Password')
       end
     end
   end

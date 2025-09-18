@@ -68,6 +68,12 @@
         <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
       </div>
     <% end %>
+    <% if flash[:warning] %>
+      <div class="alert alert-warning alert-dismissible fade show" role="alert">
+        <%= flash[:warning] %>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
+    <% end %>
 
     <!-- Main Content -->
     <main class="container mt-4">

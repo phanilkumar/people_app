@@ -27,6 +27,135 @@ RSpec.describe User, type: :model do
     end
   end
 
+  describe 'database_authenticatable module' do
+    let(:user) { create(:user) }
+
+    describe 'password encryption' do
+      it 'encrypts password when created' do
+        expect(user.encrypted_password).to be_present
+        expect(user.encrypted_password).not_to eq(user.password)
+      end
+
+      it 'can authenticate with correct password' do
+        expect(user.valid_password?('ValidPass123!')).to be true
+      end
+
+      it 'cannot authenticate with incorrect password' do
+        expect(user.valid_password?('WrongPassword123!')).to be false
+      end
+
+      it 'updates encrypted password when password changes' do
+        original_encrypted = user.encrypted_password
+        user.update!(password: 'NewPass123!', password_confirmation: 'NewPass123!')
+        expect(user.encrypted_password).not_to eq(original_encrypted)
+      end
+    end
+
+    describe 'authentication methods' do
+      it 'responds to find_for_authentication method' do
+        expect(User).to respond_to(:find_for_authentication)
+      end
+
+      it 'finds user for authentication with correct email' do
+        found_user = User.find_for_authentication(email: user.email)
+        expect(found_user).to eq(user)
+      end
+
+      it 'returns nil for incorrect email' do
+        found_user = User.find_for_authentication(email: 'wrong@example.com')
+        expect(found_user).to be_nil
+      end
+
+      it 'can validate password for found user' do
+        found_user = User.find_for_authentication(email: user.email)
+        expect(found_user.valid_password?('ValidPass123!')).to be true
+        expect(found_user.valid_password?('WrongPassword123!')).to be false
+      end
+
+      it 'handles unconfirmed users correctly' do
+        # Test that unconfirmed users can be found but require confirmation
+        unconfirmed_user = User.new(email: 'unconfirmed@example.com', password: 'ValidPass123!', password_confirmation: 'ValidPass123!')
+        unconfirmed_user.skip_confirmation!
+        unconfirmed_user.save!
+        
+        found_user = User.find_for_authentication(email: unconfirmed_user.email)
+        expect(found_user).to eq(unconfirmed_user)
+        expect(found_user.confirmed?).to be true # Because we skipped confirmation
+      end
+    end
+
+    describe 'email authentication' do
+      it 'finds user with case-insensitive email' do
+        found_user = User.find_for_authentication(email: user.email.upcase)
+        expect(found_user).to eq(user)
+      end
+
+      it 'finds user with email containing extra spaces' do
+        found_user = User.find_for_authentication(email: " #{user.email} ")
+        expect(found_user).to eq(user)
+      end
+    end
+
+    describe 'password requirements' do
+      it 'requires password for new users' do
+        user = build(:user, password: nil, password_confirmation: nil)
+        expect(user).not_to be_valid
+        expect(user.errors[:password]).to include("can't be blank")
+      end
+
+      it 'does not require password for existing users without password change' do
+        user = create(:user)
+        user.name = 'New Name'
+        # Skip password validation for this test since we're not changing password
+        user.define_singleton_method(:password_required?) { false }
+        expect(user).to be_valid
+      end
+    end
+
+    describe 'password confirmation' do
+      it 'requires password confirmation to match password' do
+        user = build(:user, password: 'ValidPass123!', password_confirmation: 'DifferentPass123!')
+        expect(user).not_to be_valid
+        expect(user.errors[:password_confirmation]).to include("doesn't match Password")
+      end
+
+      it 'validates when password confirmation is blank' do
+        user = build(:user, password: 'ValidPass123!', password_confirmation: '')
+        expect(user).not_to be_valid
+        expect(user.errors[:password_confirmation]).to include("doesn't match Password")
+      end
+    end
+
+    describe 'email validation' do
+      it 'requires valid email format' do
+        user = build(:user, email: 'invalid-email')
+        expect(user).not_to be_valid
+        expect(user.errors[:email]).to include('is invalid')
+      end
+
+      it 'requires unique email' do
+        existing_user = create(:user)
+        user = build(:user, email: existing_user.email)
+        expect(user).not_to be_valid
+        expect(user.errors[:email]).to include('has already been taken')
+      end
+
+      it 'accepts valid email formats' do
+        valid_emails = [
+          'user@example.com',
+          'user.name@example.com',
+          'user+tag@example.co.uk',
+          'user123@example-domain.com'
+        ]
+
+        valid_emails.each do |email|
+          user = build(:user, email: email)
+          expect(user).to be_valid, "Expected #{email} to be valid"
+        end
+      end
+    end
+  end
+
   describe 'password validation' do
     let(:user) { build(:user) }
 

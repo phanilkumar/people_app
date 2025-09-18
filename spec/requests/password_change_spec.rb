@@ -60,7 +60,7 @@ RSpec.describe 'Password Change Integration', type: :request do
 
       it 'rejects the password change' do
         patch user_registration_path, params: invalid_params
-        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response).to have_http_status(:unprocessable_content)
         expect(response.body).to include('Current password is invalid')
       end
     end
@@ -78,7 +78,7 @@ RSpec.describe 'Password Change Integration', type: :request do
 
       it 'rejects the password change' do
         patch user_registration_path, params: same_password_params
-        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response).to have_http_status(:unprocessable_content)
         expect(response.body).to include('cannot be the same as your current password')
       end
     end
@@ -96,8 +96,8 @@ RSpec.describe 'Password Change Integration', type: :request do
 
       it 'rejects the password change' do
         patch user_registration_path, params: mismatch_params
-        expect(response).to have_http_status(:unprocessable_entity)
-        expect(response.body).to include("Password confirmation doesn't match Password")
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response.body).to include("Password confirmation doesn&#39;t match Password")
       end
     end
 
@@ -121,14 +121,14 @@ RSpec.describe 'Password Change Integration', type: :request do
           }
 
           patch user_registration_path, params: weak_params
-          expect(response).to have_http_status(:unprocessable_entity)
+          expect(response).to have_http_status(:unprocessable_content)
           expect(response.body).to include('Password')
         end
       end
     end
 
     context 'with password too long' do
-      let(:long_password) { 'VeryLongPassword123!' }
+      let(:long_password) { 'VeryLongPassword123!Extra' }
       let(:long_password_params) do
         {
           user: {
@@ -141,7 +141,7 @@ RSpec.describe 'Password Change Integration', type: :request do
 
       it 'rejects the password change' do
         patch user_registration_path, params: long_password_params
-        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response).to have_http_status(:unprocessable_content)
         expect(response.body).to include('is too long (maximum is 20 characters)')
       end
     end
@@ -158,6 +158,8 @@ RSpec.describe 'Password Change Integration', type: :request do
   end
 
   describe 'Password change via Devise password reset' do
+    before { sign_out user }
+    
     describe 'GET /users/password/new' do
       it 'renders the password reset request page' do
         get new_user_password_path
@@ -178,7 +180,10 @@ RSpec.describe 'Password Change Integration', type: :request do
     end
 
     describe 'GET /users/password/edit' do
-      let(:reset_token) { user.send_reset_password_instructions }
+      let(:reset_token) do
+        sign_out user
+        user.send_reset_password_instructions
+      end
 
       it 'renders the password reset form' do
         get edit_user_password_path, params: { reset_password_token: reset_token }
@@ -188,7 +193,10 @@ RSpec.describe 'Password Change Integration', type: :request do
     end
 
     describe 'PATCH /users/password' do
-      let(:reset_token) { user.send_reset_password_instructions }
+      let(:reset_token) do
+        sign_out user
+        user.send_reset_password_instructions
+      end
       let(:new_password) { 'ResetPass123!' }
 
       it 'successfully resets password' do

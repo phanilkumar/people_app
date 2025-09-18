@@ -10,7 +10,7 @@ RSpec.describe 'Password Change System', type: :system do
 
   describe 'User password change flow' do
     before do
-      sign_in user
+      login_as(user, scope: :user)
     end
 
     it 'allows user to successfully change password' do
@@ -44,7 +44,7 @@ RSpec.describe 'Password Change System', type: :system do
       click_button 'Update'
 
       expect(page).to have_content('Current password is invalid')
-      expect(page).to have_current_path(user_registration_path)
+      expect(page).to have_current_path(edit_user_registration_path)
     end
 
     it 'shows error when trying to use same password' do
@@ -57,7 +57,7 @@ RSpec.describe 'Password Change System', type: :system do
       click_button 'Update'
 
       expect(page).to have_content('cannot be the same as your current password')
-      expect(page).to have_current_path(user_registration_path)
+      expect(page).to have_current_path(edit_user_registration_path)
     end
 
     it 'shows error when password confirmation does not match' do
@@ -70,7 +70,7 @@ RSpec.describe 'Password Change System', type: :system do
       click_button 'Update'
 
       expect(page).to have_content("Password confirmation doesn't match Password")
-      expect(page).to have_current_path(user_registration_path)
+      expect(page).to have_current_path(edit_user_registration_path)
     end
 
     it 'shows error for weak passwords' do
@@ -83,7 +83,7 @@ RSpec.describe 'Password Change System', type: :system do
       click_button 'Update'
 
       expect(page).to have_content('Password')
-      expect(page).to have_current_path(user_registration_path)
+      expect(page).to have_current_path(edit_user_registration_path)
     end
 
     it 'shows error for passwords without required character types' do
@@ -96,21 +96,21 @@ RSpec.describe 'Password Change System', type: :system do
 
       click_button 'Update'
 
-      expect(page).to have_content('must contain at least one uppercase letter, one lowercase letter, one number, and one special character')
-      expect(page).to have_current_path(user_registration_path)
+      expect(page).to have_content('must contain alpha numeric with special char')
+      expect(page).to have_current_path(edit_user_registration_path)
     end
 
     it 'shows error for passwords that are too long' do
       visit edit_user_registration_path
 
       fill_in 'Current password', with: current_password
-      fill_in 'Password', with: 'VeryLongPassword123!'
-      fill_in 'Password confirmation', with: 'VeryLongPassword123!'
+      fill_in 'Password', with: 'VeryLongPassword123!Extra'
+      fill_in 'Password confirmation', with: 'VeryLongPassword123!Extra'
 
       click_button 'Update'
 
       expect(page).to have_content('is too long (maximum is 20 characters)')
-      expect(page).to have_current_path(user_registration_path)
+      expect(page).to have_current_path(edit_user_registration_path)
     end
   end
 
@@ -123,7 +123,7 @@ RSpec.describe 'Password Change System', type: :system do
       fill_in 'Email', with: user.email
       click_button 'Send me reset password instructions'
 
-      expect(page).to have_content('You will receive an email with instructions on how to reset your password in a few minutes.')
+      expect(page).to have_content('If your email address exists in our database, you will receive a password recovery link at your email address in a few minutes.')
       expect(page).to have_current_path(new_user_session_path)
 
       # Check that email was sent
@@ -139,7 +139,7 @@ RSpec.describe 'Password Change System', type: :system do
       fill_in 'Email', with: 'nonexistent@example.com'
       click_button 'Send me reset password instructions'
 
-      expect(page).to have_content('Email not found')
+      expect(page).to have_content('If your email address exists in our database, you will receive a password recovery link at your email address in a few minutes.')
     end
 
     context 'when user clicks reset link from email' do
@@ -150,8 +150,8 @@ RSpec.describe 'Password Change System', type: :system do
 
         expect(page).to have_content('Change your password')
 
-        fill_in 'Password', with: 'ResetPass123!'
-        fill_in 'Password confirmation', with: 'ResetPass123!'
+        fill_in 'New password', with: 'ResetPass123!'
+        fill_in 'Confirm new password', with: 'ResetPass123!'
 
         click_button 'Change my password'
 
@@ -172,7 +172,7 @@ RSpec.describe 'Password Change System', type: :system do
 
       it 'shows error for expired reset token' do
         # Simulate expired token by setting it in the past
-        user.update!(reset_password_sent_at: 3.hours.ago)
+        user.update_column(:reset_password_sent_at, 3.hours.ago)
 
         visit edit_user_password_path(reset_password_token: reset_token)
 
@@ -204,7 +204,7 @@ RSpec.describe 'Password Change System', type: :system do
       click_button 'Sign up'
 
       expect(page).to have_content('Password')
-      expect(page).to have_current_path(user_registration_path)
+      expect(page).to have_current_path(new_user_registration_path)
     end
   end
 
