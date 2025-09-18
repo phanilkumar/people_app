@@ -30,5 +30,30 @@ FactoryBot.define do
       password { "CurrentPass123@" }
       password_confirmation { "CurrentPass123@" }
     end
+
+    # Trackable traits
+    trait :with_sign_in_history do
+      sign_in_count { 5 }
+      current_sign_in_at { 1.hour.ago }
+      last_sign_in_at { 1.day.ago }
+      current_sign_in_ip { "192.168.1.100" }
+      last_sign_in_ip { "10.0.0.50" }
+    end
+
+    trait :never_signed_in do
+      sign_in_count { 0 }
+      current_sign_in_at { nil }
+      last_sign_in_at { nil }
+      current_sign_in_ip { nil }
+      last_sign_in_ip { nil }
+    end
+
+    trait :recently_signed_in do
+      sign_in_count { 1 }
+      current_sign_in_at { 5.minutes.ago }
+      last_sign_in_at { nil }
+      current_sign_in_ip { "127.0.0.1" }
+      last_sign_in_ip { nil }
+    end
   end
 end
