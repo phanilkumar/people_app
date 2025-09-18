@@ -77,7 +77,7 @@ RSpec.describe User, type: :model do
         unconfirmed_user = User.new(email: 'unconfirmed@example.com', password: 'ValidPass123!', password_confirmation: 'ValidPass123!')
         unconfirmed_user.skip_confirmation!
         unconfirmed_user.save!
-        
+
         found_user = User.find_for_authentication(email: unconfirmed_user.email)
         expect(found_user).to eq(unconfirmed_user)
         expect(found_user.confirmed?).to be true # Because we skipped confirmation

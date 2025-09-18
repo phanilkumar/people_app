@@ -159,7 +159,7 @@ RSpec.describe 'Password Change Integration', type: :request do
 
   describe 'Password change via Devise password reset' do
     before { sign_out user }
-    
+
     describe 'GET /users/password/new' do
       it 'renders the password reset request page' do
         get new_user_password_path

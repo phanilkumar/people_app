@@ -7,7 +7,7 @@ RSpec.describe 'Devise Registrations', type: :request do
   describe 'GET /users/edit' do
     context 'when user is signed in' do
       before { login_as(user, scope: :user) }
-      
+
       it 'renders the edit template' do
         get edit_user_registration_path
         expect(response).to have_http_status(:success)
@@ -26,7 +26,7 @@ RSpec.describe 'Devise Registrations', type: :request do
 
   describe 'PATCH /users' do
     before { login_as(user, scope: :user) }
-    
+
     context 'with valid password change' do
       let(:new_password) { 'NewValidPass123!' }
       let(:valid_params) do
@@ -130,7 +130,7 @@ RSpec.describe 'Devise Registrations', type: :request do
 
   describe 'POST /users' do
     before { sign_out user }
-    
+
     context 'with valid user data' do
       let(:valid_user_params) do
         {

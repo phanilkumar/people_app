@@ -90,17 +90,17 @@ RSpec.describe "Authentication", type: :system do
     it "allows user to sign out" do
       # Check if navigation exists at all
       expect(page).to have_selector('nav.navbar')
-      
+
       # Check for any links in the navigation
       nav_links = page.all('nav a')
       puts "Navigation links found: #{nav_links.map(&:text)}"
-      
+
       # Check if user is actually signed in by looking for user-specific content
       expect(page).to have_content("Hello,")
-      
+
       # Test logout by making a DELETE request to the sign out URL
       page.driver.submit :delete, destroy_user_session_path, {}
-      
+
       expect(page).to have_content("Signed out successfully")
       expect(page).to have_current_path(root_path)
     end
