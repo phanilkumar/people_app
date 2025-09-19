@@ -104,8 +104,8 @@ class User < ApplicationRecord
   end
 
   # Method to create user from OAuth data
-  # Returns a hash with :user and :status (:existing, :updated, :new)
-  def self.from_omniauth(auth)
+  # Returns a hash with :user and :status (:existing, :updated, :new, :not_found)
+  def self.from_omniauth(auth, oauth_source = nil)
     # First, try to find user by provider and uid
     user = where(provider: auth.provider, uid: auth.uid).first
 
@@ -127,19 +127,32 @@ class User < ApplicationRecord
       return { user: user, status: :updated }
     end
 
-    # Create new user
-    user = create! do |user|
-      user.email = auth.info.email
-      # Generate a valid password that meets our requirements
-      user.password = "OAuth#{Devise.friendly_token[0, 10]}123!"
-      user.name = auth.info.name
-      user.image = auth.info.image
-      user.provider = auth.provider
-      user.uid = auth.uid
-      # Skip email confirmation for OAuth users
-      user.skip_confirmation!
+    # Check if we should create a new user or return not_found
+    if oauth_source == "signup"
+      # Create new user only when coming from signup page
+      user = create! do |user|
+        user.email = auth.info.email
+        # Generate a valid password that meets our requirements
+        user.password = "OAuth#{Devise.friendly_token[0, 10]}123!"
+        user.name = auth.info.name
+        user.image = auth.info.image
+        user.provider = auth.provider
+        user.uid = auth.uid
+        # Skip email confirmation for OAuth users
+        user.skip_confirmation!
+      end
+      return { user: user, status: :new }
+    else
+      # User doesn't exist and not coming from signup - return not_found
+      # Create a temporary user object for the session data
+      temp_user = new(
+        email: auth.info.email,
+        name: auth.info.name,
+        image: auth.info.image,
+        provider: auth.provider,
+        uid: auth.uid
+      )
+      return { user: temp_user, status: :not_found }
     end
-
-    { user: user, status: :new }
   end
 end
