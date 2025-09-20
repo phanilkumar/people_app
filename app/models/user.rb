@@ -141,7 +141,7 @@ class User < ApplicationRecord
         # Skip email confirmation for OAuth users
         user.skip_confirmation!
       end
-      return { user: user, status: :new }
+      { user: user, status: :new }
     else
       # User doesn't exist and not coming from signup - return not_found
       # Create a temporary user object for the session data
@@ -152,7 +152,7 @@ class User < ApplicationRecord
         provider: auth.provider,
         uid: auth.uid
       )
-      return { user: temp_user, status: :not_found }
+      { user: temp_user, status: :not_found }
     end
   end
 end

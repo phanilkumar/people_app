@@ -57,10 +57,10 @@ RSpec.describe "OAuth Redirect Functionality", type: :model do
 
       it "updates existing user with OAuth info" do
         result = User.from_omniauth(OmniAuth::AuthHash.new(existing_user_data), nil)
-        
+
         expect(result[:status]).to eq(:updated)
         expect(result[:user]).to eq(existing_user)
-        
+
         existing_user.reload
         expect(existing_user.provider).to eq("google_oauth2")
         expect(existing_user.uid).to eq("987654321")
@@ -73,12 +73,10 @@ RSpec.describe "OAuth Redirect Functionality", type: :model do
 
       it "returns existing status" do
         result = User.from_omniauth(OmniAuth::AuthHash.new(oauth_data), nil)
-        
+
         expect(result[:status]).to eq(:existing)
         expect(result[:user]).to eq(oauth_user)
       end
     end
   end
 end
-
-

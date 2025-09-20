@@ -327,14 +327,23 @@ RSpec.describe User, type: :model do
       end
 
       context 'when user does not exist' do
-        it 'creates new user' do
+        it 'creates new user when oauth_source is signup' do
           expect {
-            result = User.from_omniauth(auth_hash)
+            result = User.from_omniauth(auth_hash, 'signup')
             expect(result[:status]).to eq(:new)
             expect(result[:user].email).to eq('oauth@example.com')
             expect(result[:user].provider).to eq('google_oauth2')
             expect(result[:user].uid).to eq('123456789')
           }.to change(User, :count).by(1)
+        end
+
+        it 'returns not_found when oauth_source is not signup' do
+          expect {
+            result = User.from_omniauth(auth_hash, nil)
+            expect(result[:status]).to eq(:not_found)
+            expect(result[:user]).not_to be_persisted
+            expect(result[:user].email).to eq('oauth@example.com')
+          }.not_to change(User, :count)
         end
       end
     end

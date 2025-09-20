@@ -23,7 +23,6 @@ RSpec.describe Users::OmniauthCallbacksController, type: :controller do
 
     # Mock request.env for OAuth data
     request.env["omniauth.auth"] = OmniAuth.config.mock_auth[:google_oauth2]
-    
     # Set up Devise mapping for controller tests
     @request.env["devise.mapping"] = Devise.mappings[:user]
   end
@@ -269,7 +268,6 @@ RSpec.describe Users::OmniauthCallbacksController, type: :controller do
       # The failure action is handled by Devise's OmniauthCallbacksController
       # We'll test the failure handling through the main google_oauth2 action
       allow(User).to receive(:from_omniauth).and_raise(StandardError.new("OAuth error"))
-      
       get :google_oauth2
 
       expect(response).to have_http_status(:redirect)
