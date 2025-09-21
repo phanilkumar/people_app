@@ -184,18 +184,18 @@ RSpec.describe User, type: :model do
         expect(user.remember_created_at).to eq(created_at)
       end
 
-      it "maintains remember token when password is changed" do
+      it "clears remember token when password is changed" do
         user.remember_me!
         expect(user.remember_created_at).to be_present
 
-        # Change password (Devise doesn't automatically clear remember tokens)
+        # Change password (our callback clears remember token)
         user.update!(
           password: 'NewPass123!',
           password_confirmation: 'NewPass123!'
         )
 
         user.reload
-        expect(user.remember_created_at).to be_present
+        expect(user.remember_created_at).to be_nil
       end
     end
 

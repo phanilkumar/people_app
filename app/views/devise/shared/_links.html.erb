@@ -44,7 +44,7 @@
             omniauth_authorize_path(resource_name, provider)
           end
         %>
-        <%= button_to button_text, oauth_path, class: "btn btn-outline-secondary" %>
+        <%= button_to button_text, oauth_path, class: "btn btn-outline-secondary", form: { data: { turbo: false } } %>
       </div>
     <% end %>
   <% end %>

@@ -23,14 +23,10 @@ class Users::OmniauthCallbacksController < Devise::OmniauthCallbacksController
         sign_in_and_redirect @user, event: :authentication
       end
     when :updated
-      # Existing user account was updated with OAuth info
-      if oauth_source == "signup"
-        flash[:alert] = "An account with this email already exists. Please sign in with Google instead."
-        redirect_to new_user_session_path
-      else
-        flash[:notice] = "Your account has been successfully linked with Google. You can now sign in with Google in the future."
-        redirect_to root_path
-      end
+      # Existing user account was updated (linked) with Google
+      flash[:notice] = "Your account has been successfully linked with Google. You can now sign in with Google in the future."
+      session.delete("devise.google_data")
+      sign_in_and_redirect @user, event: :authentication
     when :new
       flash[:notice] = "successfully signed in"
       session.delete("devise.google_data")

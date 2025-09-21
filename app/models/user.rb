@@ -7,7 +7,7 @@ class User < ApplicationRecord
 
   # Use Devise config for lockable settings (no model overrides)
   # Clear remember token when password changes to invalidate remembered sessions
-  after_update :clear_remember_token_on_password_change
+  before_save :clear_remember_token_on_password_change
 
   # Method to get remaining lock time in seconds
   def remaining_lock_time
@@ -35,10 +35,8 @@ class User < ApplicationRecord
 
   private
   def clear_remember_token_on_password_change
-    if saved_change_to_encrypted_password?
+    if will_save_change_to_encrypted_password?
       self.remember_created_at = nil
-      # Avoid validations inside callback
-      self.class.where(id: id).update_all(remember_created_at: nil)
     end
   end
 

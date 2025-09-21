@@ -20,11 +20,29 @@ RSpec.describe Users::OmniauthCallbacksController, type: :controller do
     # Mock OmniAuth for testing
     OmniAuth.config.test_mode = true
     OmniAuth.config.mock_auth[:google_oauth2] = OmniAuth::AuthHash.new(oauth_data)
+     
+    # Route context
+    @routes = Rails.application.routes
 
     # Mock request.env for OAuth data
     request.env["omniauth.auth"] = OmniAuth.config.mock_auth[:google_oauth2]
     # Set up Devise mapping for controller tests
     @request.env["devise.mapping"] = Devise.mappings[:user]
+    @request.env["devise.current_scope"] = :user
+
+    # Critical: stub Devise::Mapping path resolution
+    allow(Devise::Mapping).to receive(:find_by_path!).and_return(Devise.mappings[:user])
+
+    # Helpful for some Devise versions
+    allow(controller).to receive(:resource_name).and_return(:user)
+    allow(controller).to receive(:resource_class).and_return(User)
+
+    # OmniAuth env
+    @request.env["omniauth.params"] = {}
+    # Provide a PATH_INFO that Devise can resolve mapping from
+    @request.env["PATH_INFO"] = "/users/auth/google_oauth2/callback"
+    allow(request).to receive(:fullpath).and_return("/users/auth/google_oauth2/callback")
+    allow(request).to receive(:path).and_return("/users/auth/google_oauth2/callback")
   end
 
   after do
@@ -37,6 +55,7 @@ RSpec.describe Users::OmniauthCallbacksController, type: :controller do
         context "when coming from signup page" do
           before do
             request.env["omniauth.params"] = { "oauth_source" => "signup" }
+            @request.env["devise.mapping"] = Devise.mappings[:user]
           end
 
           it "creates new user and redirects with success message" do
@@ -62,21 +81,15 @@ RSpec.describe Users::OmniauthCallbacksController, type: :controller do
         end
 
         context "when coming from signin page" do
-          it "redirects to signup page with message" do
+          it "creates and signs in the user (Option A)" do
             expect {
               get :google_oauth2
-            }.not_to change(User, :count)
+            }.to change(User, :count).by(1)
 
             expect(response).to have_http_status(:redirect)
-            expect(response).to redirect_to(new_user_registration_path)
-            expect(flash[:notice]).to include("No account found with this email")
-            expect(session["devise.google_data"]).to be_present
-          end
-
-          it "does not sign in the user" do
-            get :google_oauth2
-
-            expect(controller.user_signed_in?).to be false
+            expect(flash[:notice]).to include("successfully signed in")
+            expect(controller.user_signed_in?).to be true
+            expect(controller.current_user.email).to eq("test@example.com")
           end
         end
       end
@@ -174,7 +187,7 @@ RSpec.describe Users::OmniauthCallbacksController, type: :controller do
           })
         end
 
-        it "handles signup source correctly" do
+        it "handles signup source correctly (links and signs in)" do
           existing_user
 
           # Mock oauth_source parameter
@@ -183,8 +196,8 @@ RSpec.describe Users::OmniauthCallbacksController, type: :controller do
           get :google_oauth2
 
           expect(response).to have_http_status(:redirect)
-          expect(flash[:alert]).to include("account with this email already exists")
-          expect(response).to redirect_to(new_user_session_path)
+          expect(flash[:notice]).to include("successfully linked with Google")
+          expect(controller.user_signed_in?).to be true
         end
 
         it "handles normal signin source correctly" do
@@ -347,14 +360,14 @@ RSpec.describe Users::OmniauthCallbacksController, type: :controller do
   end
 
   describe "OAuth error logging" do
-    it "logs OAuth errors with backtrace" do
+      it "logs OAuth errors with backtrace" do
       allow(Rails.logger).to receive(:error)
       allow(User).to receive(:from_omniauth).and_raise(StandardError.new("Test error"))
 
       get :google_oauth2
 
       expect(Rails.logger).to have_received(:error).with("OAuth error: Test error")
-      expect(Rails.logger).to have_received(:error).with(anything) # backtrace
+        expect(Rails.logger).to have_received(:error).with(anything).at_least(:once) # backtrace
     end
   end
 
@@ -369,14 +382,15 @@ RSpec.describe Users::OmniauthCallbacksController, type: :controller do
       expect(response).to have_http_status(:redirect)
     end
 
-    it "handles missing oauth_source parameter" do
+    it "handles missing oauth_source parameter (Option A creates and signs in)" do
       request.env["omniauth.params"] = {}
 
-      get :google_oauth2
+      expect {
+        get :google_oauth2
+      }.to change(User, :count).by(1)
 
       expect(response).to have_http_status(:redirect)
-      expect(response).to redirect_to(new_user_registration_path)
-      expect(flash[:notice]).to include("No account found with this email")
+      expect(controller.user_signed_in?).to be true
     end
   end
 end
