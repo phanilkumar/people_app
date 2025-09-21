@@ -9,17 +9,19 @@ RSpec.describe "Authentication", type: :request do
     end
 
     it "shows warning for user close to lockout" do
-      user = create(:user, failed_attempts: 5) # 2 attempts remaining
-      get new_user_session_path, params: { user: { email: user.email } }
-      expect(response).to have_http_status(:success)
-      expect(flash[:warning]).to include("2 attempts remaining")
+      user = create(:user, failed_attempts: 5)
+      post user_session_path, params: { user: { email: user.email, password: 'WrongPassword123!' } }
+      expect(response).to redirect_to(new_user_session_path)
+      follow_redirect!
+      expect(response.body).to include("2 attempts remaining")
     end
 
     it "shows alert for locked user" do
       user = create(:user, :locked)
-      get new_user_session_path, params: { user: { email: user.email } }
-      expect(response).to have_http_status(:success)
-      expect(flash[:alert]).to include("Seconds left to unlock")
+      post user_session_path, params: { user: { email: user.email, password: 'WrongPassword123!' } }
+      expect(response).to redirect_to(new_user_session_path)
+      follow_redirect!
+      expect(response.body).to include("Your account is locked for 15 minutes")
     end
   end
 
@@ -61,7 +63,8 @@ RSpec.describe "Authentication", type: :request do
           }
         }
 
-        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response).to redirect_to(new_user_session_path)
+        follow_redirect!
         expect(response.body).to include("Invalid Email or password")
       end
 
@@ -73,7 +76,8 @@ RSpec.describe "Authentication", type: :request do
           }
         }
 
-        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response).to redirect_to(new_user_session_path)
+        follow_redirect!
         expect(response.body).to include("Invalid Email or password")
       end
 
@@ -89,7 +93,7 @@ RSpec.describe "Authentication", type: :request do
       end
 
       it "shows warning when user is close to lockout" do
-        user.update_column(:failed_attempts, 4) # 3 attempts remaining, will become 5 after this attempt
+        user.update_column(:failed_attempts, 5) # will become 6 -> 2 remaining
 
         post user_session_path, params: {
           user: {
@@ -98,11 +102,13 @@ RSpec.describe "Authentication", type: :request do
           }
         }
 
-        expect(flash[:warning]).to include("2 attempts remaining")
+        expect(response).to redirect_to(new_user_session_path)
+        follow_redirect!
+        expect(response.body).to include("2 attempts remaining")
       end
 
       it "locks account after maximum failed attempts" do
-        user.update_column(:failed_attempts, 6) # 1 attempt remaining
+        user.update_column(:failed_attempts, 7) # 1 attempt remaining with max=8
 
         post user_session_path, params: {
           user: {
@@ -112,7 +118,9 @@ RSpec.describe "Authentication", type: :request do
         }
 
         expect(user.reload.access_locked?).to be true
-        expect(flash[:alert]).to include("Seconds left to unlock")
+        expect(response).to redirect_to(new_user_session_path)
+        follow_redirect!
+        expect(response.body).to include("Your account is locked for 15 minutes")
       end
     end
 
@@ -144,8 +152,9 @@ RSpec.describe "Authentication", type: :request do
           }
         }
 
-        expect(response).to have_http_status(:unprocessable_entity)
-        expect(flash[:alert]).to include("Seconds left to unlock")
+        expect(response).to redirect_to(new_user_session_path)
+        follow_redirect!
+        expect(response.body).to include("Your account is locked for 15 minutes")
       end
     end
 

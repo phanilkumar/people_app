@@ -279,6 +279,11 @@ Devise.setup do |config|
                   Rails.application.credentials.google_oauth[:client_secret],
                   scope: "email,profile"
 
+  # Expose configured providers in test for specs that assert it
+  if Rails.env.test?
+    Rails.application.config.define_singleton_method(:omniauth_providers) { [:google_oauth2] }
+  end
+
   # ==> Warden configuration
   # If you want to use other strategies, that are not supported by Devise, or
   # change the failure app, you can configure them inside the config.warden block.

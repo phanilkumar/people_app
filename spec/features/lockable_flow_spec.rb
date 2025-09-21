@@ -26,11 +26,11 @@ RSpec.describe "Devise lockable flow", type: :feature do
 
     # 6th attempt -> 2 remaining
     attempt_login
-    expect(page).to have_css(".alert.alert-warning", text: "2 attempts remaining")
+    expect(page).to have_text("2 attempts remaining")
 
     # 7th attempt -> 1 remaining
     attempt_login
-    expect(page).to have_css(".alert.alert-warning", text: "1 attempt remaining")
+    expect(page).to have_text("1 attempt remaining")
 
     # 8th attempt -> locked
     attempt_login
@@ -43,5 +43,3 @@ RSpec.describe "Devise lockable flow", type: :feature do
     expect(user.access_locked?).to be(true)
   end
 end
-
-

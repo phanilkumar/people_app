@@ -6,6 +6,8 @@ class User < ApplicationRecord
          omniauth_providers: [ :google_oauth2 ]
 
   # Use Devise config for lockable settings (no model overrides)
+  # Clear remember token when password changes to invalidate remembered sessions
+  after_update :clear_remember_token_on_password_change
 
   # Method to get remaining lock time in seconds
   def remaining_lock_time
@@ -32,6 +34,13 @@ class User < ApplicationRecord
   # Remove aggressive nil/blank password validations that block non-password updates
 
   private
+  def clear_remember_token_on_password_change
+    if saved_change_to_encrypted_password?
+      self.remember_created_at = nil
+      # Avoid validations inside callback
+      self.class.where(id: id).update_all(remember_created_at: nil)
+    end
+  end
 
   # (Intentionally removed helper methods and validations)
 
@@ -77,9 +86,8 @@ class User < ApplicationRecord
       return { user: user, status: :updated }
     end
 
-    # Check if we should create a new user or return not_found
-    if oauth_source == "signup"
-      # Create new user only when coming from signup page
+    # Option A: Create new user by default when not found (requires email)
+    if auth.info.email.present?
       user = create! do |user|
         user.email = auth.info.email
         # Generate a valid password that meets our requirements
@@ -93,7 +101,7 @@ class User < ApplicationRecord
       end
       { user: user, status: :new }
     else
-      # User doesn't exist and not coming from signup - return not_found
+      # Missing email: return not_found so the UI can collect it
       # Create a temporary user object for the session data
       temp_user = new(
         email: auth.info.email,

@@ -48,5 +48,3 @@ class CustomFailure < Devise::FailureApp
     current_user_candidate&.failed_attempts.to_i
   end
 end
-
-

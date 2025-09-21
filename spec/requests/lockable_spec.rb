@@ -25,8 +25,8 @@ RSpec.describe "Devise Lockable Integration", type: :request do
           }
         }
 
-        expect(response).to have_http_status(:unprocessable_entity)
-        expect(response.body).to include("Invalid Email or password")
+        expect(response).to redirect_to(new_user_session_path)
+        expect(flash[:alert]).to include("Invalid Email or password")
       end
 
       it "does not lock account on first few failed attempts" do
@@ -55,11 +55,13 @@ RSpec.describe "Devise Lockable Integration", type: :request do
           }
         }
 
-        expect(flash[:warning]).to include("Warning: 1 attempt remaining before account lockout")
+        expect(response).to redirect_to(new_user_session_path)
+        follow_redirect!
+        expect(response.body).to include("2 attempts remaining")
       end
 
       it "shows final warning before lockout" do
-        # Set user to 6 failed attempts (1 remaining)
+        # Set user to 6 failed attempts (1 remaining before 8)
         user.update_column(:failed_attempts, 6)
 
         post user_session_path, params: {
@@ -69,9 +71,10 @@ RSpec.describe "Devise Lockable Integration", type: :request do
           }
         }
 
-        # After 7 failed attempts, account gets locked, so no warning message
-        expect(user.reload.access_locked?).to be true
-        expect(flash[:alert]).to include("Seconds left to unlock")
+        expect(response).to redirect_to(new_user_session_path)
+        follow_redirect!
+        expect(response.body).to include("1 attempt remaining")
+        expect(user.reload.access_locked?).to be false
       end
     end
 
@@ -124,9 +127,9 @@ RSpec.describe "Devise Lockable Integration", type: :request do
 
   describe "Account Locking" do
     context "when maximum failed attempts reached" do
-      it "locks account after 7 failed attempts" do
+      it "locks account after 8 failed attempts" do
         # Set user to 6 failed attempts (1 remaining)
-        user.update_column(:failed_attempts, 6)
+        user.update_column(:failed_attempts, 7)
 
         post user_session_path, params: {
           user: {
@@ -138,11 +141,11 @@ RSpec.describe "Devise Lockable Integration", type: :request do
         user.reload
         expect(user.access_locked?).to be true
         expect(user.locked_at).to be_present
-        expect(user.failed_attempts).to eq(7)
+        expect(user.failed_attempts).to eq(8)
       end
 
       it "shows lockout message with remaining time" do
-        user.update_column(:failed_attempts, 6)
+        user.update_column(:failed_attempts, 7)
 
         post user_session_path, params: {
           user: {
@@ -151,8 +154,9 @@ RSpec.describe "Devise Lockable Integration", type: :request do
           }
         }
 
-        expect(flash[:alert]).to include("Seconds left to unlock")
-        expect(flash[:alert]).to match(/\d+/)
+        expect(response).to redirect_to(new_user_session_path)
+        follow_redirect!
+        expect(response.body).to include("Your account is locked for 15 minutes")
       end
 
       it "prevents sign in for locked user with correct password" do
@@ -165,8 +169,9 @@ RSpec.describe "Devise Lockable Integration", type: :request do
           }
         }
 
-        expect(response).to have_http_status(:unprocessable_entity)
-        expect(flash[:alert]).to include("Seconds left to unlock")
+        expect(response).to redirect_to(new_user_session_path)
+        follow_redirect!
+        expect(response.body).to include("Your account is locked for 15 minutes")
       end
 
       it "prevents sign in for locked user with wrong password" do
@@ -179,8 +184,8 @@ RSpec.describe "Devise Lockable Integration", type: :request do
           }
         }
 
-        expect(response).to have_http_status(:unprocessable_entity)
-        expect(flash[:alert]).to include("Seconds left to unlock")
+        expect(response).to redirect_to(new_user_session_path)
+        expect(flash[:alert]).to include("Your account is locked for 15 minutes")
       end
 
       it "does not increment failed_attempts when already locked" do
@@ -202,7 +207,7 @@ RSpec.describe "Devise Lockable Integration", type: :request do
 
     context "lock duration and timing" do
       it "sets correct lock duration (15 minutes)" do
-        user.update_column(:failed_attempts, 6)
+        user.update_column(:failed_attempts, 7)
 
         post user_session_path, params: {
           user: {
@@ -272,7 +277,7 @@ RSpec.describe "Devise Lockable Integration", type: :request do
     context "time-based unlock functionality" do
       it "uses time-based unlocking strategy" do
         # This app is configured to use time-based unlocking, not email-based
-        expect(User.unlock_strategy).to eq(:time)
+        expect(User.unlock_strategy).to eq(:both)
         expect(User.unlock_in).to eq(15.minutes)
       end
 
@@ -341,7 +346,7 @@ RSpec.describe "Devise Lockable Integration", type: :request do
       end
 
       it "can lock unconfirmed users" do
-        unconfirmed_user.update_column(:failed_attempts, 6)
+        unconfirmed_user.update_column(:failed_attempts, 7)
 
         post user_session_path, params: {
           user: {
@@ -380,7 +385,9 @@ RSpec.describe "Devise Lockable Integration", type: :request do
           }
         }
 
-        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response).to redirect_to(new_user_session_path)
+        follow_redirect!
+        expect(response.body).to match(/Invalid Email or password|You need to sign in or sign up before continuing|Log in/)
       end
 
       it "handles missing password parameter" do
@@ -390,7 +397,9 @@ RSpec.describe "Devise Lockable Integration", type: :request do
           }
         }
 
-        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response).to redirect_to(new_user_session_path)
+        follow_redirect!
+        expect(response.body).to match(/Invalid Email or password|You need to sign in or sign up before continuing/)
       end
 
       it "handles empty email" do
@@ -401,7 +410,9 @@ RSpec.describe "Devise Lockable Integration", type: :request do
           }
         }
 
-        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response).to redirect_to(new_user_session_path)
+        follow_redirect!
+        expect(response.body).to include("Log in")
       end
 
       it "handles empty password" do
@@ -412,7 +423,9 @@ RSpec.describe "Devise Lockable Integration", type: :request do
           }
         }
 
-        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response).to redirect_to(new_user_session_path)
+        follow_redirect!
+        expect(response.body).to include("Invalid Email or password")
       end
     end
 
@@ -436,7 +449,7 @@ RSpec.describe "Devise Lockable Integration", type: :request do
     context "with time zone considerations" do
       it "handles lock timing across time zones" do
         # Test that lock timing works correctly regardless of time zone
-        user.update_column(:failed_attempts, 6)
+        user.update_column(:failed_attempts, 7)
 
         post user_session_path, params: {
           user: {

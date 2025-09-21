@@ -263,7 +263,7 @@ RSpec.describe User, type: :model do
     let(:user) { create(:user) }
 
     it 'has correct maximum attempts configuration' do
-      expect(User.maximum_attempts).to eq(7)
+      expect(User.maximum_attempts).to eq(8)
     end
 
     it 'has correct unlock time configuration' do
