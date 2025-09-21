@@ -1,7 +1,5 @@
 if Rails.env.test?
-  require 'omniauth'
+  require "omniauth"
   OmniAuth.config.test_mode = true
-  OmniAuth.config.allowed_request_methods = [:get, :post]
+  OmniAuth.config.allowed_request_methods = [ :get, :post ]
 end
-
-

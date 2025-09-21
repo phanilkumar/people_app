@@ -281,7 +281,7 @@ Devise.setup do |config|
 
   # Expose configured providers in test for specs that assert it
   if Rails.env.test?
-    Rails.application.config.define_singleton_method(:omniauth_providers) { [:google_oauth2] }
+    Rails.application.config.define_singleton_method(:omniauth_providers) { [ :google_oauth2 ] }
   end
 
   # ==> Warden configuration
