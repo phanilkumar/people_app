@@ -20,7 +20,6 @@ RSpec.describe Users::OmniauthCallbacksController, type: :controller do
     # Mock OmniAuth for testing
     OmniAuth.config.test_mode = true
     OmniAuth.config.mock_auth[:google_oauth2] = OmniAuth::AuthHash.new(oauth_data)
-     
     # Route context
     @routes = Rails.application.routes
 
