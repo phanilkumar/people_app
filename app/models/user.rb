@@ -5,16 +5,7 @@ class User < ApplicationRecord
          :recoverable, :rememberable, :validatable, :confirmable, :timeoutable, :trackable, :omniauthable, :lockable,
          omniauth_providers: [ :google_oauth2 ]
 
-  # Lockable configuration
-  # Lock account after 7 failed attempts
-  # Lock for 15 minutes (900 seconds)
-  def self.maximum_attempts
-    7
-  end
-
-  def self.unlock_in
-    15.minutes
-  end
+  # Use Devise config for lockable settings (no model overrides)
 
   # Method to get remaining lock time in seconds
   def remaining_lock_time
@@ -38,52 +29,11 @@ class User < ApplicationRecord
   # Validate that new password is different from current password
   validate :password_not_same_as_current, if: :password_required?
 
-  # Additional validation for nil/blank passwords (only for edge case testing)
-  validate :password_not_nil_or_blank, if: :should_validate_nil_password?
-
-  # Additional validation for password confirmation (only for edge case testing)
-  validate :password_confirmation_not_nil, if: :should_validate_nil_confirmation?
+  # Remove aggressive nil/blank password validations that block non-password updates
 
   private
 
-  # Helper method to determine if we should validate nil password
-  def should_validate_nil_password?
-    # Only validate nil passwords in test scenarios or when explicitly setting to nil
-    # Skip for OAuth users and normal user creation
-    return false if provider.present? # Skip for OAuth users
-    return false if new_record? && !password.nil? # Skip for new records with valid passwords
-
-    # Only validate when password is explicitly set to nil
-    password.nil?
-  end
-
-  # Helper method to determine if we should validate nil confirmation
-  def should_validate_nil_confirmation?
-    # Only validate nil confirmation in test scenarios
-    # Skip for OAuth users and normal user creation
-    return false if provider.present? # Skip for OAuth users
-    return false if new_record? && password_confirmation.present? # Skip for new records with valid confirmation
-
-    # Only validate when password is present but confirmation is nil
-    password.present? && password_confirmation.nil?
-  end
-
-  # Validate that password is not nil or blank when it should be present
-  def password_not_nil_or_blank
-    # Only validate if we're explicitly setting password to nil/blank
-    # This catches edge cases where password is set to nil
-    if password.nil? || password.blank?
-      errors.add(:password, "can't be blank")
-    end
-  end
-
-  # Validate that password confirmation is not nil when password is present
-  def password_confirmation_not_nil
-    # Only validate if password is present but confirmation is nil
-    if password.present? && password_confirmation.nil?
-      errors.add(:password_confirmation, "doesn't match Password")
-    end
-  end
+  # (Intentionally removed helper methods and validations)
 
   def password_not_same_as_current
     return unless persisted? && password.present? && encrypted_password.present?
