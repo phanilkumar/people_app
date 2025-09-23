@@ -74,6 +74,13 @@
             <%= f.hidden_field :uid, value: (oauth[:uid] || oauth["uid"]) %>
           <% end %>
 
+          <div class="mb-3 text-muted small">
+            By signing up you agree to our
+            <%= link_to "terms of service", terms_path, data: { turbo_stream: true } %>
+            and
+            <%= link_to "privacy policy", privacy_path, data: { turbo_stream: true } %>.
+          </div>
+
           <div class="d-grid">
             <% submit_text = session["devise.oauth_data"].present? ? "Continue" : "Sign up" %>
             <%= f.submit submit_text, class: "btn btn-primary btn-lg" %>
