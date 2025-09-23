@@ -31,6 +31,33 @@ class User < ApplicationRecord
   # Validate that new password is different from current password
   validate :password_not_same_as_current, if: :password_required?
 
+  # Require name on registration; capture for all types of registrations
+  validates :name, presence: true, on: :create
+
+  # Normalize phone number before saving (validations run on the raw input)
+  before_save :normalize_phone_number
+
+  # Phone number requirements
+  # - Non-OAuth users: required at signup (create)
+  # - All users: required on profile updates
+  # Accept common Indian formats: 10 digits starting with 6-9, optional +91 or 0 prefix
+  validates :phone_number, presence: true, on: :create
+  validates :phone_number, presence: true, on: :update
+  validates :phone_number, uniqueness: { case_sensitive: false }, allow_nil: true
+  # Accept only numericals and '+' symbol
+  validates :phone_number,
+            format: {
+              with: /\A[0-9\+]+\z/,
+              message: "may contain only numbers and '+'"
+            },
+            allow_blank: true
+  validates :phone_number,
+            format: {
+              with: /\A(?:\+91|0)?[6-9]\d{9}\z/,
+              message: "must be a valid Indian mobile number"
+            },
+            allow_blank: true
+
   # Remove aggressive nil/blank password validations that block non-password updates
 
   private
@@ -60,6 +87,22 @@ class User < ApplicationRecord
     end
   end
 
+  def oauth_user?
+    provider.present?
+  end
+
+  def normalize_phone_number
+    return if phone_number.blank?
+
+    digits_only = phone_number.gsub(/\D/, "")
+    # Take the last 10 digits to ignore leading country/zero prefixes
+    local_ten = digits_only[-10, 10]
+
+    if local_ten&.match?(/\A[6-9]\d{9}\z/)
+      self.phone_number = "+91#{local_ten}"
+    end
+  end
+
   # Method to create user from OAuth data
   # Returns a hash with :user and :status (:existing, :updated, :new, :not_found)
   def self.from_omniauth(auth, oauth_source = nil)
@@ -84,23 +127,9 @@ class User < ApplicationRecord
       return { user: user, status: :updated }
     end
 
-    # Option A: Create new user by default when not found (requires email)
-    if auth.info.email.present?
-      user = create! do |user|
-        user.email = auth.info.email
-        # Generate a valid password that meets our requirements
-        user.password = "OAuth#{Devise.friendly_token[0, 10]}123!"
-        user.name = auth.info.name
-        user.image = auth.info.image
-        user.provider = auth.provider
-        user.uid = auth.uid
-        # Skip email confirmation for OAuth users
-        user.skip_confirmation!
-      end
-      { user: user, status: :new }
-    else
-      # Missing email: return not_found so the UI can collect it
-      # Create a temporary user object for the session data
+    # If this was triggered from an OAuth sign-up flow, redirect to Devise registration
+    # so we can collect required fields like phone number during registration.
+    if oauth_source == "signup"
       temp_user = new(
         email: auth.info.email,
         name: auth.info.name,
@@ -108,7 +137,17 @@ class User < ApplicationRecord
         provider: auth.provider,
         uid: auth.uid
       )
-      { user: temp_user, status: :not_found }
+      return { user: temp_user, status: :not_found }
     end
+
+    # Always require completing Devise registration form for first-time OAuth users
+    temp_user = new(
+      email: auth.info.email,
+      name: auth.info.name,
+      image: auth.info.image,
+      provider: auth.provider,
+      uid: auth.uid
+    )
+    { user: temp_user, status: :not_found }
   end
 end

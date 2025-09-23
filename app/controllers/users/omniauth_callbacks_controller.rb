@@ -32,9 +32,15 @@ class Users::OmniauthCallbacksController < Devise::OmniauthCallbacksController
       session.delete("devise.google_data")
       sign_in_and_redirect(@user, event: :authentication)
     when :not_found
-      # Missing email or invalid data
-      session["devise.google_data"] = (request.env["omniauth.auth"] || {}).except(:extra)
-      redirect_to new_user_registration_path, alert: "Authentication failed"
+      # First-time OAuth: stash data and send to Devise sign up to collect phone
+      session["devise.oauth_data"] = {
+        email: @user.email,
+        name: @user.name,
+        image: @user.image,
+        provider: @user.provider,
+        uid: @user.uid
+      }
+      redirect_to new_user_registration_path, notice: "Please complete your registration by adding your phone number."
     end
   rescue => e
     Rails.logger.error "OAuth error: #{e.message}"

@@ -8,12 +8,18 @@ class ApplicationController < ActionController::Base
   protected
 
   def configure_permitted_parameters
-    devise_parameter_sanitizer.permit(:sign_up, keys: [ :name ])
-    devise_parameter_sanitizer.permit(:account_update, keys: [ :name ])
+    devise_parameter_sanitizer.permit(:sign_up, keys: [ :name, :phone_number, :provider, :uid ])
+    devise_parameter_sanitizer.permit(:account_update, keys: [ :name, :phone_number ])
   end
 
   # Redirect to index page after sign out (including account cancellation)
   def after_sign_out_path_for(resource_or_scope)
     root_path
+  end
+
+  # Clear any stashed OAuth data after sign in
+  def after_sign_in_path_for(resource)
+    session.delete("devise.oauth_data")
+    super
   end
 end
