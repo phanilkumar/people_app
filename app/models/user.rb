@@ -37,6 +37,9 @@ class User < ApplicationRecord
   # Normalize phone number before saving (validations run on the raw input)
   before_save :normalize_phone_number
 
+  # Virtual attribute used by Devise during update_with_password
+  attr_accessor :current_password
+
   # Phone number requirements
   # - Non-OAuth users: required at signup (create)
   # - All users: required on profile updates
@@ -57,6 +60,8 @@ class User < ApplicationRecord
               message: "must be a valid Indian mobile number"
             },
             allow_blank: true
+
+  # Rely on Devise's update_with_password to enforce current password on updates
 
   # Remove aggressive nil/blank password validations that block non-password updates
 
