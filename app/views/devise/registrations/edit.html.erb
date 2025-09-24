@@ -9,7 +9,7 @@
           <%= render "devise/shared/error_messages", resource: resource %>
 
           <div class="alert alert-info" role="alert">
-            <strong>Current password required.</strong> For security, enter your current password to update your name, email, or phone number. To change your password, also provide a new password and confirmation.
+            <strong>Current password required.</strong> Enter your current password to update your name, email, or phone number.
           </div>
 
           <div class="mb-3">
@@ -35,20 +35,6 @@
           <% end %>
 
           <div class="mb-3">
-            <%= f.label :password, class: "form-label" %>
-            <small class="text-muted">(leave blank if you don't want to change it)</small>
-            <%= f.password_field :password, autocomplete: "new-password", class: "form-control" %>
-            <% if @minimum_password_length %>
-              <small class="text-muted"><%= @minimum_password_length %> characters minimum</small>
-            <% end %>
-          </div>
-
-          <div class="mb-3">
-            <%= f.label :password_confirmation, class: "form-label" %>
-            <%= f.password_field :password_confirmation, autocomplete: "new-password", class: "form-control" %>
-          </div>
-
-          <div class="mb-3">
             <%= f.label :phone_number, class: "form-label" %>
             <%= f.telephone_field :phone_number, class: "form-control", placeholder: "+91XXXXXXXXXX or 0XXXXXXXXXX or XXXXXXXXXX", pattern: "(?:\\+91|0)?[6-9]\\d{9}", inputmode: "numeric", autocomplete: "tel", oninput: "this.value=this.value.replace(/[^0-9+]/g,'').replace(/(?!^)\+/g,'')", required: true %>
             <div class="invalid-feedback">
@@ -66,7 +52,51 @@
           </div>
 
           <div class="d-grid">
-            <%= f.submit "Update", class: "btn btn-primary btn-lg" %>
+            <%= f.submit "Update profile", class: "btn btn-primary btn-lg" %>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row justify-content-center mt-4">
+  <div class="col-md-6">
+    <div class="card">
+      <div class="card-header">
+        <h3 class="text-center mb-0">Change Password</h3>
+      </div>
+      <div class="card-body">
+        <%= form_for(resource, as: resource_name, url: registration_path(resource_name), html: { method: :put, class: "needs-validation", novalidate: true }) do |f| %>
+          <%= render "devise/shared/error_messages", resource: resource %>
+
+          <div class="alert alert-info" role="alert">
+            <strong>Current password required.</strong> Enter your current password, then a new password and confirmation.
+          </div>
+
+          <div class="mb-3">
+            <%= f.label :current_password, class: "form-label" %>
+            <%= f.password_field :current_password, autocomplete: "current-password", class: "form-control", required: true %>
+            <div class="invalid-feedback">
+              Please provide your current password.
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <%= f.label :password, class: "form-label" %>
+            <%= f.password_field :password, autocomplete: "new-password", class: "form-control", required: true %>
+            <% if @minimum_password_length %>
+              <small class="text-muted"><%= @minimum_password_length %> characters minimum</small>
+            <% end %>
+          </div>
+
+          <div class="mb-3">
+            <%= f.label :password_confirmation, class: "form-label" %>
+            <%= f.password_field :password_confirmation, autocomplete: "new-password", class: "form-control", required: true %>
+          </div>
+
+          <div class="d-grid">
+            <%= f.submit "Change password", class: "btn btn-warning btn-lg" %>
           </div>
         <% end %>
       </div>
