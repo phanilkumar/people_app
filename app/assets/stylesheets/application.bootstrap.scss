@@ -1,2 +1,27 @@
 @import 'bootstrap/scss/bootstrap';
 @import 'bootstrap-icons/font/bootstrap-icons';
+
+// Narrower sidebar only on full-page legal views (not modal)
+.legal-page {
+  .legal-sidebar {
+    @include media-breakpoint-up(md) {
+      flex: 0 0 20%;
+      max-width: 20%;
+    }
+    @include media-breakpoint-up(lg) {
+      flex: 0 0 16.6667%;
+      max-width: 16.6667%;
+    }
+  }
+
+  .legal-content {
+    @include media-breakpoint-up(md) {
+      flex: 0 0 80%;
+      max-width: 80%;
+    }
+    @include media-breakpoint-up(lg) {
+      flex: 0 0 83.3333%;
+      max-width: 83.3333%;
+    }
+  }
+}

@@ -1,10 +1,82 @@
-<div class="container">
+<div>
   <h1>Terms of Service</h1>
   <p class="text-muted">
     Last updated: <%= Date.current.to_s(:long) rescue Date.current.to_s %>
   </p>
   <hr>
-  <p>These are the terms of service for the Ecommerce App.</p>
+
+  <div class="row">
+    <div class="col-md-4 mb-4 legal-sidebar">
+      <div class="list-group position-sticky" style="top: 0.5rem;">
+        <a href="#tos-overview" class="list-group-item list-group-item-action">Overview</a>
+        <a href="#tos-accounts" class="list-group-item list-group-item-action">Accounts</a>
+        <a href="#tos-payments" class="list-group-item list-group-item-action">Payments</a>
+        <a href="#tos-conduct" class="list-group-item list-group-item-action">User Conduct</a>
+        <a href="#tos-termination" class="list-group-item list-group-item-action">Termination</a>
+        <a href="#tos-law" class="list-group-item list-group-item-action">Governing Law</a>
+        <a href="#tos-contact" class="list-group-item list-group-item-action">Contact Us</a>
+      </div>
+    </div>
+
+    <div class="col-md-8 legal-content">
+      <section id="tos-overview" class="mb-4">
+        <h2>Overview</h2>
+        <p>
+          Welcome to Ecommerce App. By accessing or using our services, you agree to be bound by these
+          Terms of Service. If you do not agree with any part, you must not use our services.
+        </p>
+      </section>
+
+      <section id="tos-accounts" class="mb-4">
+        <h2>Accounts</h2>
+        <ul>
+          <li>You must be at least 18 years old to create an account.</li>
+          <li>You are responsible for maintaining the confidentiality of your credentials.</li>
+          <li>You agree to provide accurate and complete information.</li>
+        </ul>
+      </section>
+
+      <section id="tos-payments" class="mb-4">
+        <h2>Payments</h2>
+        <p>
+          Prices are listed in your local currency where available. Taxes and shipping may apply.
+          By submitting a payment method, you authorize us to charge applicable fees.
+        </p>
+      </section>
+
+      <section id="tos-conduct" class="mb-4">
+        <h2>User Conduct</h2>
+        <ul>
+          <li>Do not misuse the services or interfere with their normal operation.</li>
+          <li>Do not attempt to access accounts or data without authorization.</li>
+          <li>Comply with all applicable laws and regulations.</li>
+        </ul>
+      </section>
+
+      <section id="tos-termination" class="mb-4">
+        <h2>Termination</h2>
+        <p>
+          We may suspend or terminate access to the services at our discretion for any breach of these terms
+          or suspected fraudulent activity.
+        </p>
+      </section>
+
+      <section id="tos-law" class="mb-4">
+        <h2>Governing Law</h2>
+        <p>
+          These terms are governed by the laws of your jurisdiction except where preempted by federal law.
+          Disputes will be resolved in courts located in our principal place of business.
+        </p>
+      </section>
+
+      <section id="tos-contact" class="mb-2">
+        <h2>Contact Us</h2>
+        <p>
+          Questions about these terms? Contact support at <a href="mailto:support@example.com">support@example.com</a>.
+        </p>
+      </section>
+    </div>
+  </div>
 </div>
 
 
