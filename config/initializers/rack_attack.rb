@@ -22,39 +22,10 @@ class Rack::Attack
     end
   end
 
-  # ----------------------------
-  # Adaptive failed login throttle (short burst, IP+account)
-  # ----------------------------
-  # throttle('failed-logins/ip+account', limit: 5, period: 20.seconds) do |req|
-  #   if req.post? && req.path =~ /sign_in|login/
-  #     login = req.params['email'] || req.params.dig('user', 'email')
-  #     if login.present?
-  #       key = "failed_login:#{req.ip}:#{login.to_s.downcase}"
-  #       # Always throttle this IP+account combination if there are recent failures
-  #       if Rails.cache.read(key).to_i > 0
-  #         "#{req.ip}:#{login.to_s.downcase}"
-  #       end
-  #     end
-  #   end
-  # end
-
 
 # ----------------------------
 # Fail2Ban style blocking
 # ----------------------------
-# Rack::Attack.blocklist('fail2ban/login') do |req|
-#   if req.post? && req.path =~ /sign_in|login/
-#     login = req.params['email'] || req.params.dig('user', 'email')
-#     if login.present?
-#       key = "failed_login:#{req.ip}:#{login.to_s.downcase}"
-#       failures = Rails.cache.read(key).to_i
-      
-#       # Block if there are 5 or more recent failures
-#       failures >= 5
-#     end
-#   end
-# end
-#-----------------
 
 Rack::Attack.blocklist('fail2ban/login') do |req|
   if req.post? && req.path =~ /sign_in|login/
@@ -87,7 +58,6 @@ Rack::Attack.blocklist('fail2ban/login') do |req|
   end
 end
 
-
   # ----------------------------
   # Password Reset Throttling
   # ----------------------------
@@ -109,6 +79,4 @@ end
          message: 'Rate limit exceeded. Please try again later.' }.to_json]
     ]
   end
-
-
 end
