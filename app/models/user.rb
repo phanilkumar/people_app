@@ -34,8 +34,10 @@ class User < ApplicationRecord
   # Require name on registration; capture for all types of registrations
   validates :name, presence: true, on: :create
 
-  # Normalize phone number before saving (validations run on the raw input)
-  before_save :normalize_phone_number
+  # Normalize phone number before validations so uniqueness checks use the normalized value
+  before_validation :normalize_phone_number
+  # Normalize email before validations to ensure case-insensitive uniqueness
+  before_validation :normalize_email
 
   # Virtual attribute used by Devise during update_with_password
   attr_accessor :current_password
@@ -106,6 +108,12 @@ class User < ApplicationRecord
     if local_ten&.match?(/\A[6-9]\d{9}\z/)
       self.phone_number = "+91#{local_ten}"
     end
+  end
+
+  def normalize_email
+    return if email.blank?
+    normalized = email.strip.downcase
+    self.email = normalized unless email == normalized
   end
 
   # Method to create user from OAuth data

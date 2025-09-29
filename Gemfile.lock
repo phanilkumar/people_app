@@ -183,6 +183,7 @@ GEM
       net-smtp
     marcel (1.1.0)
     matrix (0.4.3)
+    maxminddb (0.1.22)
     mini_mime (1.1.5)
     minitest (5.25.5)
     msgpack (1.8.0)
@@ -274,6 +275,8 @@ GEM
     raabro (1.4.0)
     racc (1.8.1)
     rack (3.2.1)
+    rack-attack (6.7.0)
+      rack (>= 1.0, < 4)
     rack-protection (4.1.1)
       base64 (>= 0.1.0)
       logger (>= 1.6.0)
@@ -476,11 +479,13 @@ DEPENDENCIES
   importmap-rails
   jbuilder
   kamal
+  maxminddb
   omniauth-google-oauth2
   omniauth-rails_csrf_protection
   pg (~> 1.1)
   propshaft
   puma (>= 5.0)
+  rack-attack (~> 6.7)
   rails (~> 8.0.3)
   rails-controller-testing
   rspec-rails (~> 8.0)

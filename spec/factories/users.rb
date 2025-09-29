@@ -1,10 +1,15 @@
 FactoryBot.define do
+  sequence :indian_mobile do |n|
+    "98#{format('%08d', n)}"
+  end
+
   factory :user do
     email { Faker::Internet.unique.email }
     password { "ValidPass123!" }
     password_confirmation { "ValidPass123!" }
     name { Faker::Name.name }
     confirmed_at { Time.current }
+    phone_number { generate(:indian_mobile) }
 
     trait :unconfirmed do
       confirmed_at { nil }

@@ -8,7 +8,9 @@ RSpec.describe 'Devise Confirmable', type: :request do
           user: {
             email: 'newuser@example.com',
             password: 'ValidPass123!',
-            password_confirmation: 'ValidPass123!'
+            password_confirmation: 'ValidPass123!',
+            name: 'New User',
+            phone_number: '9876543210'
           }
         }
       end

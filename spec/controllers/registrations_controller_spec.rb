@@ -137,7 +137,8 @@ RSpec.describe 'Devise Registrations', type: :request do
           user: {
             email: 'newuser@example.com',
             password: 'ValidPass123!',
-            password_confirmation: 'ValidPass123!'
+            password_confirmation: 'ValidPass123!',
+            phone_number: '9876543210'
           }
         }
       end
@@ -161,7 +162,8 @@ RSpec.describe 'Devise Registrations', type: :request do
           user: {
             email: 'newuser@example.com',
             password: 'weak',
-            password_confirmation: 'weak'
+            password_confirmation: 'weak',
+            phone_number: '9876543210'
           }
         }
       end

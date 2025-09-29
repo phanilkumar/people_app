@@ -20,6 +20,7 @@ Rails.application.configure do
 
   # Show full error reports.
   config.consider_all_requests_local = true
+  # Use null store by default in test; specs can override Rails.cache when needed
   config.cache_store = :null_store
 
   # Render exception templates for rescuable exceptions and raise for other exceptions.

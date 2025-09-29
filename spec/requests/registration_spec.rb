@@ -52,7 +52,9 @@ RSpec.describe 'Devise Registration', type: :request do
           user: {
             email: 'newuser@example.com',
             password: 'ValidPass123!',
-            password_confirmation: 'ValidPass123!'
+            password_confirmation: 'ValidPass123!',
+            name: 'New User',
+            phone_number: '9876543210'
           }
         }
       end
@@ -96,7 +98,8 @@ RSpec.describe 'Devise Registration', type: :request do
           user: {
             email: 'invalid-email',
             password: 'ValidPass123!',
-            password_confirmation: 'ValidPass123!'
+            password_confirmation: 'ValidPass123!',
+            phone_number: '9876543210'
           }
         }
       end
@@ -120,7 +123,8 @@ RSpec.describe 'Devise Registration', type: :request do
           user: {
             email: '',
             password: 'ValidPass123!',
-            password_confirmation: 'ValidPass123!'
+            password_confirmation: 'ValidPass123!',
+            phone_number: '9876543210'
           }
         }
       end
@@ -145,7 +149,8 @@ RSpec.describe 'Devise Registration', type: :request do
           user: {
             email: 'existing@example.com',
             password: 'ValidPass123!',
-            password_confirmation: 'ValidPass123!'
+            password_confirmation: 'ValidPass123!',
+            phone_number: '9876543210'
           }
         }
       end
@@ -169,7 +174,8 @@ RSpec.describe 'Devise Registration', type: :request do
           user: {
             email: 'newuser@example.com',
             password: 'weak',
-            password_confirmation: 'weak'
+            password_confirmation: 'weak',
+            phone_number: '9876543210'
           }
         }
       end
@@ -194,7 +200,8 @@ RSpec.describe 'Devise Registration', type: :request do
           user: {
             email: 'newuser@example.com',
             password: 'Ab1!',
-            password_confirmation: 'Ab1!'
+            password_confirmation: 'Ab1!',
+            phone_number: '9876543210'
           }
         }
       end
@@ -218,7 +225,8 @@ RSpec.describe 'Devise Registration', type: :request do
           user: {
             email: 'newuser@example.com',
             password: 'validpass123!',
-            password_confirmation: 'validpass123!'
+            password_confirmation: 'validpass123!',
+            phone_number: '9876543210'
           }
         }
       end
@@ -242,7 +250,8 @@ RSpec.describe 'Devise Registration', type: :request do
           user: {
             email: 'newuser@example.com',
             password: 'VALIDPASS123!',
-            password_confirmation: 'VALIDPASS123!'
+            password_confirmation: 'VALIDPASS123!',
+            phone_number: '9876543210'
           }
         }
       end
@@ -266,7 +275,8 @@ RSpec.describe 'Devise Registration', type: :request do
           user: {
             email: 'newuser@example.com',
             password: 'ValidPassword!',
-            password_confirmation: 'ValidPassword!'
+            password_confirmation: 'ValidPassword!',
+            phone_number: '9876543210'
           }
         }
       end
@@ -290,7 +300,8 @@ RSpec.describe 'Devise Registration', type: :request do
           user: {
             email: 'newuser@example.com',
             password: 'ValidPass123',
-            password_confirmation: 'ValidPass123'
+            password_confirmation: 'ValidPass123',
+            phone_number: '9876543210'
           }
         }
       end
@@ -314,7 +325,8 @@ RSpec.describe 'Devise Registration', type: :request do
           user: {
             email: 'newuser@example.com',
             password: 'Valid Pass123!',
-            password_confirmation: 'Valid Pass123!'
+            password_confirmation: 'Valid Pass123!',
+            phone_number: '9876543210'
           }
         }
       end
@@ -338,7 +350,8 @@ RSpec.describe 'Devise Registration', type: :request do
           user: {
             email: 'newuser@example.com',
             password: 'ValidPass123!',
-            password_confirmation: 'DifferentPass123!'
+            password_confirmation: 'DifferentPass123!',
+            phone_number: '9876543210'
           }
         }
       end
@@ -362,7 +375,8 @@ RSpec.describe 'Devise Registration', type: :request do
           user: {
             email: 'newuser@example.com',
             password: '',
-            password_confirmation: ''
+            password_confirmation: '',
+            phone_number: '9876543210'
           }
         }
       end
@@ -386,7 +400,8 @@ RSpec.describe 'Devise Registration', type: :request do
           user: {
             email: 'newuser@example.com',
             password: 'ValidPass123!ValidPass123!ValidPass123!',
-            password_confirmation: 'ValidPass123!ValidPass123!ValidPass123!'
+            password_confirmation: 'ValidPass123!ValidPass123!ValidPass123!',
+            phone_number: '9876543210'
           }
         }
       end
@@ -410,7 +425,8 @@ RSpec.describe 'Devise Registration', type: :request do
           user: {
             email: '',
             password: '',
-            password_confirmation: ''
+            password_confirmation: '',
+            phone_number: ''
           }
         }
       end
@@ -435,7 +451,9 @@ RSpec.describe 'Devise Registration', type: :request do
           user: {
             email: 'user+tag@example.com',
             password: 'ValidPass123!',
-            password_confirmation: 'ValidPass123!'
+            password_confirmation: 'ValidPass123!',
+            name: 'New User',
+            phone_number: '9876543210'
           }
         }
       end
@@ -456,7 +474,9 @@ RSpec.describe 'Devise Registration', type: :request do
           user: {
             email: '用户@example.com',
             password: 'ValidPass123!',
-            password_confirmation: 'ValidPass123!'
+            password_confirmation: 'ValidPass123!',
+            name: 'New User',
+            phone_number: '9876543210'
           }
         }
       end
