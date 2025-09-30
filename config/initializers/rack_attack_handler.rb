@@ -21,11 +21,12 @@ class RackAttackHandler
       message = "Too many failed login attempts. Please try again in #{minutes} minute."
       session["flash"] = { "flashes" => { "alert" => message }, "discard" => [] }
 
-      return [
-        302,
-        { "Location" => "/users/sign_in", "Content-Type" => "text/html" },
-        [ "Redirecting..." ]
-      ]
+      headers = {
+        "Location" => "/users/sign_in",
+        "Content-Type" => "text/html",
+        "X-Rate-Limited-By" => env["rack.attack.matched"].to_s
+      }
+      return [ 302, headers, [ "Redirecting..." ] ]
     end
 
     [ status, headers, response ]
