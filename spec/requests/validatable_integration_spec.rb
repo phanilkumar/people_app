@@ -77,7 +77,7 @@ RSpec.describe 'Validatable Integration Tests', type: :request do
           }
         }
 
-        expect([422, 303]).to include(response.status)
+        expect([ 422, 303 ]).to include(response.status)
         expect(response.body).to include("can&#39;t be blank")
 
         # Verify user was not created

@@ -20,6 +20,3 @@ module ClimateControl
     end
   end
 end
-
-
-

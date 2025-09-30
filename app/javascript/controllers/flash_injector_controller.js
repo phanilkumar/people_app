@@ -58,5 +58,3 @@ export default class extends Controller {
     return div.innerHTML
   }
 }
-
-

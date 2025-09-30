@@ -16,5 +16,3 @@ class AddPhoneNumberCheckConstraint < ActiveRecord::Migration[8.0]
     SQL
   end
 end
-
-

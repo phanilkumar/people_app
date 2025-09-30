@@ -60,7 +60,7 @@ RSpec.describe 'Rack::Attack adaptive failed login throttle', type: :request do
 
       # Now succeed; after_authentication hook should clear flag
       post_login(email: user.email, password: 'Password!23')
-      expect([200, 302, 303]).to include(response.status)
+      expect([ 200, 302, 303 ]).to include(response.status)
 
       # Burst again should not be throttled by failed-logins immediately
       3.times { post_login(email: user.email, password: 'wrong') }
@@ -68,5 +68,3 @@ RSpec.describe 'Rack::Attack adaptive failed login throttle', type: :request do
     end
   end
 end
-
-

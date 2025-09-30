@@ -1,10 +1,10 @@
 # frozen_string_literal: true
 
-require 'net/http'
-require 'uri'
-require 'json'
-require 'ipaddr'
-require 'maxminddb'
+require "net/http"
+require "uri"
+require "json"
+require "ipaddr"
+require "maxminddb"
 
 # Lightweight Geo-IP lookup with caching and pluggable providers.
 # Defaults to ipapi.co (no key needed for basic country data).
@@ -39,9 +39,9 @@ class GeoIpService
 
     def fetch_from_provider(ip_address)
       case provider
-      when 'maxmind'
+      when "maxmind"
         fetch_maxmind(ip_address)
-      when 'ipinfo'
+      when "ipinfo"
         fetch_ipinfo(ip_address)
       else # 'ipapi'
         fetch_ipapi(ip_address)
@@ -49,16 +49,16 @@ class GeoIpService
     end
 
     def fetch_maxmind(ip_address)
-      db_path = ENV['MAXMIND_DB_PATH'].to_s
+      db_path = ENV["MAXMIND_DB_PATH"].to_s
       return empty_result if db_path.empty?
 
       reader = maxmind_reader(db_path)
       record = reader.get(ip_address) || {}
 
       # Prefer country ISO code; fall back to registered_country
-      country = safe_str(record.dig('country', 'iso_code') || record.dig('registered_country', 'iso_code'))
-      region = safe_str(record.dig('subdivisions', 0, 'names', 'en') || record.dig('subdivisions', 0, 'iso_code'))
-      city = safe_str(record.dig('city', 'names', 'en'))
+      country = safe_str(record.dig("country", "iso_code") || record.dig("registered_country", "iso_code"))
+      region = safe_str(record.dig("subdivisions", 0, "names", "en") || record.dig("subdivisions", 0, "iso_code"))
+      city = safe_str(record.dig("city", "names", "en"))
 
       Result.new(
         country: country,
@@ -72,40 +72,40 @@ class GeoIpService
     end
 
     def fetch_ipapi(ip_address)
-      api_key = ENV['IPAPI_API_KEY']
-      base = 'https://ipapi.co'
+      api_key = ENV["IPAPI_API_KEY"]
+      base = "https://ipapi.co"
       url = api_key.to_s.empty? ?
         URI.parse("#{base}/#{ip_address}/json/") :
         URI.parse("#{base}/#{ip_address}/json/?key=#{api_key}")
 
       data = http_get_json(url)
       Result.new(
-        country: safe_str(data['country']),
-        region: safe_str(data['region']),
-        city: safe_str(data['city']),
+        country: safe_str(data["country"]),
+        region: safe_str(data["region"]),
+        city: safe_str(data["city"]),
         raw: data
       )
     end
 
     def fetch_ipinfo(ip_address)
-      token = ENV['IPINFO_TOKEN']
-      base = 'https://ipinfo.io'
+      token = ENV["IPINFO_TOKEN"]
+      base = "https://ipinfo.io"
       url = token.to_s.empty? ?
         URI.parse("#{base}/#{ip_address}/json") :
         URI.parse("#{base}/#{ip_address}/json?token=#{token}")
 
       data = http_get_json(url)
       Result.new(
-        country: safe_str(data['country']),
-        region: safe_str(data['region']),
-        city: safe_str(data['city']),
+        country: safe_str(data["country"]),
+        region: safe_str(data["region"]),
+        city: safe_str(data["city"]),
         raw: data
       )
     end
 
     def http_get_json(uri)
       http = Net::HTTP.new(uri.host, uri.port)
-      http.use_ssl = uri.scheme == 'https'
+      http.use_ssl = uri.scheme == "https"
       http.open_timeout = 1.0
       http.read_timeout = 1.5
       request = Net::HTTP::Get.new(uri.request_uri)
@@ -118,7 +118,7 @@ class GeoIpService
     end
 
     def provider
-      (ENV['GEOIP_PROVIDER'] || 'ipapi').downcase
+      (ENV["GEOIP_PROVIDER"] || "ipapi").downcase
     end
 
     def maxmind_reader(db_path)
@@ -126,7 +126,7 @@ class GeoIpService
     end
 
     def cache_ttl
-      ttl = (ENV['GEOIP_CACHE_TTL'] || 21_600).to_i
+      ttl = (ENV["GEOIP_CACHE_TTL"] || 21_600).to_i
       ttl.positive? ? ttl.seconds : 6.hours
     end
 
@@ -137,20 +137,20 @@ class GeoIpService
       return true if ipaddr.loopback?
       # RFC1918 IPv4 ranges
       private_ranges = [
-        IPAddr.new('10.0.0.0/8'),
-        IPAddr.new('172.16.0.0/12'),
-        IPAddr.new('192.168.0.0/16'),
+        IPAddr.new("10.0.0.0/8"),
+        IPAddr.new("172.16.0.0/12"),
+        IPAddr.new("192.168.0.0/16")
       ]
       return true if private_ranges.any? { |r| r.include?(ipaddr) }
 
       # Unique local IPv6
-      return true if IPAddr.new('fc00::/7').include?(ipaddr) rescue false
+      return true if IPAddr.new("fc00::/7").include?(ipaddr) rescue false
 
       false
     end
 
     def empty_result
-      Result.new(country: '', region: '', city: '', raw: {})
+      Result.new(country: "", region: "", city: "", raw: {})
     end
 
     def safe_str(value)

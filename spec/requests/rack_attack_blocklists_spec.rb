@@ -40,5 +40,3 @@ RSpec.describe 'Rack::Attack blocklists', type: :request do
     end
   end
 end
-
-

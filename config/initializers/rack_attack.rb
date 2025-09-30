@@ -6,18 +6,18 @@ class Rack::Attack
   # ----------------------------
   # Global Request Throttling
   # ----------------------------
-  throttle('req/ip', limit: 300, period: 5.minutes, &:ip)
+  throttle("req/ip", limit: 300, period: 5.minutes, &:ip)
 
   # ----------------------------
   # Login Attempt Throttling
   # ----------------------------
-  throttle('logins/ip', limit: 20, period: 1.minute) do |req|
+  throttle("logins/ip", limit: 20, period: 1.minute) do |req|
     req.ip if req.post? && req.path =~ /sign_in|login/
   end
 
-  throttle('logins/ip+account', limit: 10, period: 1.minute) do |req|
+  throttle("logins/ip+account", limit: 10, period: 1.minute) do |req|
     if req.post? && req.path =~ /sign_in|login/
-      login = req.params['email'] || req.params.dig('user', 'email')
+      login = req.params["email"] || req.params.dig("user", "email")
       "#{req.ip}:#{login.to_s.downcase}" if login.present?
     end
   end
@@ -27,27 +27,27 @@ class Rack::Attack
 # Fail2Ban style blocking
 # ----------------------------
 
-Rack::Attack.blocklist('fail2ban/login') do |req|
+Rack::Attack.blocklist("fail2ban/login") do |req|
   if req.post? && req.path =~ /sign_in|login/
-    login = req.params['email'] || req.params.dig('user', 'email')
-    
+    login = req.params["email"] || req.params.dig("user", "email")
+
     if login.present?
       key = "failed_login:#{req.ip}:#{login.to_s.downcase}"
       failures = Rails.cache.read(key).to_i
-      
+
       Rails.logger.info("[Rack::Attack] Login attempt - IP: #{req.ip}, Email: #{login}, Failures: #{failures}")
-      
+
       if failures >= 5
         # Get the TTL of the failure key to tell user how long to wait
         ttl = if Rails.cache.respond_to?(:redis)
                 Rails.cache.redis.ttl(key)
-              else
+        else
                 60 # default
-              end
-        
+        end
+
         retry_after = ttl > 0 ? ttl : 60
-        req.env['rack.attack.retry_after'] = retry_after
-        
+        req.env["rack.attack.retry_after"] = retry_after
+
         Rails.logger.error("[Rack::Attack] BLOCKED - Too many failures - IP: #{req.ip}, Email: #{login}, Failures: #{failures}, Retry in: #{retry_after}s")
         true # Block completely
       else
@@ -61,7 +61,7 @@ end
   # ----------------------------
   # Password Reset Throttling
   # ----------------------------
-  throttle('password_resets/ip', limit: 5, period: 1.hour) do |req|
+  throttle("password_resets/ip", limit: 5, period: 1.hour) do |req|
     req.ip if req.post? && req.path =~ /password|reset/
   end
 
@@ -69,33 +69,33 @@ end
   # Responses
   # ----------------------------
   self.throttled_responder = lambda do |request|
-    match_data  = request.env['rack.attack.match_data'] || {}
+    match_data  = request.env["rack.attack.match_data"] || {}
     retry_after = (match_data[:period] || 60).to_i
     [
       429,
-      { 'Content-Type' => 'application/json',
-        'Retry-After' => retry_after.to_s },
-      [{ error: 'Too Many Requests',
-         message: 'Rate limit exceeded. Please try again later.' }.to_json]
+      { "Content-Type" => "application/json",
+        "Retry-After" => retry_after.to_s },
+      [ { error: "Too Many Requests",
+         message: "Rate limit exceeded. Please try again later." }.to_json ]
     ]
   end
 
   # Response for blocklisted requests (fail2ban)
   self.blocklisted_responder = lambda do |request|
-    retry_after = request.env['rack.attack.retry_after'] || 300
-    
+    retry_after = request.env["rack.attack.retry_after"] || 300
+
     [
       429,
-      { 
-        'Content-Type' => 'application/json',
-        'Retry-After' => retry_after.to_s 
+      {
+        "Content-Type" => "application/json",
+        "Retry-After" => retry_after.to_s
       },
-      [{ 
-        error: 'Account Temporarily Locked',
-        message: 'Too many failed login attempts. Please try again later.',
+      [ {
+        error: "Account Temporarily Locked",
+        message: "Too many failed login attempts. Please try again later.",
         retry_after: retry_after,
         blocked: true
-      }.to_json]
+      }.to_json ]
     ]
   end
 end

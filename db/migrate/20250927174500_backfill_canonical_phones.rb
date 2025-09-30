@@ -16,5 +16,3 @@ class BackfillCanonicalPhones < ActiveRecord::Migration[8.0]
     # irreversible normalization
   end
 end
-
-

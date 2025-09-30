@@ -26,5 +26,3 @@ RSpec.describe 'Rack::Attack notifications', type: :request do
     end
   end
 end
-
-

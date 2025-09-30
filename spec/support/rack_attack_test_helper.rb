@@ -10,6 +10,3 @@ end
 RSpec.configure do |config|
   config.include RackAttackTestHelper
 end
-
-
-

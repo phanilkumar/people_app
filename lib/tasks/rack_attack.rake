@@ -1,6 +1,6 @@
 namespace :rack_attack do
   desc "Block an IP via cache (Solid Cache in prod). Usage: rake rack_attack:block_ip[ip,ttl_seconds]"
-  task :block_ip, [:ip, :ttl] => :environment do |_, args|
+  task :block_ip, [ :ip, :ttl ] => :environment do |_, args|
     ip = args[:ip].to_s.strip
     ttl = args[:ttl].to_i
     ttl = 86_400 if ttl <= 0
@@ -13,7 +13,7 @@ namespace :rack_attack do
   end
 
   desc "Unblock an IP via cache. Usage: rake rack_attack:unblock_ip[ip]"
-  task :unblock_ip, [:ip] => :environment do |_, args|
+  task :unblock_ip, [ :ip ] => :environment do |_, args|
     ip = args[:ip].to_s.strip
     if ip.empty?
       abort "IP is required. Example: rake rack_attack:unblock_ip[1.2.3.4]"
@@ -24,7 +24,7 @@ namespace :rack_attack do
   end
 
   desc "List currently blocked IP keys (best-effort; MemoryStore only)."
-  task :list_blocked => :environment do
+  task list_blocked: :environment do
     store = Rails.cache
     if store.respond_to?(:data)
       keys = store.data.keys.grep(/^blocked:/)
