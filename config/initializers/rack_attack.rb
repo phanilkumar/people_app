@@ -79,4 +79,23 @@ end
          message: 'Rate limit exceeded. Please try again later.' }.to_json]
     ]
   end
+
+  # Response for blocklisted requests (fail2ban)
+  self.blocklisted_responder = lambda do |request|
+    retry_after = request.env['rack.attack.retry_after'] || 300
+    
+    [
+      429,
+      { 
+        'Content-Type' => 'application/json',
+        'Retry-After' => retry_after.to_s 
+      },
+      [{ 
+        error: 'Account Temporarily Locked',
+        message: 'Too many failed login attempts. Please try again later.',
+        retry_after: retry_after,
+        blocked: true
+      }.to_json]
+    ]
+  end
 end

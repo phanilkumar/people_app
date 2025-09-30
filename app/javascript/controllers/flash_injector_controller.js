@@ -1,0 +1,62 @@
+import { Controller } from "@hotwired/stimulus"
+
+// Moves the global flash alert (from layout) into the Devise login card
+// without changing the Devise view template.
+export default class extends Controller {
+  connect() {
+    try {
+      if (!this.isLoginPage()) return
+
+      const globalAlert = document.querySelector("body .alert.alert-danger")
+      if (!globalAlert) return
+
+      const loginForm = document.querySelector('form[action$="/users/sign_in"]')
+      if (!loginForm) return
+
+      const cardBody = loginForm.closest('.card-body')
+      if (!cardBody) return
+
+      // Prevent duplicate insertion if Turbo re-connects
+      if (cardBody.querySelector('[data-inserted-flash="true"]')) return
+
+      const messageText = this.extractText(globalAlert)
+
+      const wrapper = document.createElement('div')
+      wrapper.setAttribute('data-inserted-flash', 'true')
+      wrapper.innerHTML = `
+        <div class="alert alert-danger" role="alert">
+          <strong>⚠️ Account Locked</strong>
+          <p class="mb-0 mt-2">${this.escapeHtml(messageText)}</p>
+        </div>
+      `
+
+      cardBody.insertBefore(wrapper, cardBody.firstChild)
+
+      // Remove the original global alert to avoid duplication on the page
+      globalAlert.remove()
+    } catch (_e) {
+      // No-op: avoid breaking the page if anything goes wrong
+    }
+  }
+
+  isLoginPage() {
+    // Heuristic: presence of the Devise sessions form
+    return !!document.querySelector('form[action$="/users/sign_in"]')
+  }
+
+  extractText(element) {
+    // Get the text content of the alert, excluding the dismiss button
+    const clone = element.cloneNode(true)
+    const closeBtn = clone.querySelector('.btn-close')
+    if (closeBtn) closeBtn.remove()
+    return (clone.textContent || '').trim()
+  }
+
+  escapeHtml(text) {
+    const div = document.createElement('div')
+    div.innerText = text
+    return div.innerHTML
+  }
+}
+
+
