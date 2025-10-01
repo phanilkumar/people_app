@@ -36,7 +36,7 @@ RSpec.describe 'Rack::Attack logins/ip throttle', type: :request do
     # Vary the email to avoid triggering the ip+account throttle; we want only logins/ip
     20.times do |n|
       post_login(email: "user#{n}@example.com")
-      expect([200, 401, 302, 303]).to include(response.status)
+      expect([ 200, 401, 302, 303 ]).to include(response.status)
     end
 
     # 21st attempt within the window should be throttled.
@@ -48,9 +48,7 @@ RSpec.describe 'Rack::Attack logins/ip throttle', type: :request do
     # After the period passes, requests should be allowed again
     travel 61.seconds do
       post_login(email: 'later@example.com')
-      expect([200, 401, 302, 303]).to include(response.status)
+      expect([ 200, 401, 302, 303 ]).to include(response.status)
     end
   end
 end
-
-

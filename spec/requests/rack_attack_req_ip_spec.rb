@@ -31,7 +31,7 @@ RSpec.describe "Global req/ip throttling", type: :request do
     3.times do
       get "/"
       # First three requests should pass (200 or 302 depending on root setup)
-      expect([200, 301, 302, 303]).to include(response.status)
+      expect([ 200, 301, 302, 303 ]).to include(response.status)
     end
 
     get "/"
@@ -45,5 +45,3 @@ RSpec.describe "Global req/ip throttling", type: :request do
     expect(response.body).to include("Too many failed login attempts")
   end
 end
-
-
