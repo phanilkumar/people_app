@@ -7,14 +7,14 @@ module RecaptchaVerifiable
 
     def verify_recaptcha_or_skip!(model: nil, action: nil, minimum_score: nil)
       return true unless recaptcha_enabled?
-      
+
       # For v2 checkbox, we don't need action or minimum_score parameters
       # Just verify the response token
       result = verify_recaptcha(model: model)
 
       # Enhanced logging for debugging
       Rails.logger.info("reCAPTCHA verification attempt: result=#{result}, action=#{action}")
-      
+
       log_recaptcha_failure(action) unless result
 
       result
