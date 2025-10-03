@@ -108,6 +108,20 @@ end
       req.ip
     end
   end
+
+  Throttle unlock resend by IP
+  throttle('unlock/ip', limit: 5, period: 1.hour) do |req|
+    if req.path == '/users/unlock' && req.post?
+      req.ip
+    end
+  end
+
+  # Throttle unlock resend by email
+  throttle('unlock/email', limit: 3, period: 1.hour) do |req|
+    if req.path == '/users/unlock' && req.post?
+      req.params.dig('user', 'email')&.to_s&.downcase&.presence
+    end
+  end
   
   # ----------------------------
   # Responses
