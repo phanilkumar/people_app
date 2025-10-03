@@ -14,7 +14,7 @@ class RackAttackPasswordResetHandler
     if status == 429 && password_reset_request?(env)
       handle_password_reset_rate_limit(env, status, headers, response)
     else
-      [status, headers, response]
+      [ status, headers, response ]
     end
   end
 
@@ -27,7 +27,7 @@ class RackAttackPasswordResetHandler
 
   def handle_password_reset_rate_limit(env, status, headers, response)
     request = Rack::Request.new(env)
-    
+
     # Parse the response to get retry information
     body = response.respond_to?(:body) ? response.body.join : response.join
     data = JSON.parse(body) rescue {}
@@ -39,12 +39,12 @@ class RackAttackPasswordResetHandler
 
     # Create a proper HTML response with error message
     error_message = "Too many password reset attempts. Please try again in #{time_text}."
-    
+
     # Store the error in session for flash message
     session = env["rack.session"] ||= {}
-    session["flash"] = { 
-      "flashes" => { "alert" => error_message }, 
-      "discard" => [] 
+    session["flash"] = {
+      "flashes" => { "alert" => error_message },
+      "discard" => []
     }
 
     # Redirect to password reset form with error
@@ -55,7 +55,7 @@ class RackAttackPasswordResetHandler
       "Retry-After" => retry_after.to_s
     }
 
-    [302, redirect_headers, ["Redirecting..."]]
+    [ 302, redirect_headers, [ "Redirecting..." ] ]
   end
 end
 

@@ -35,11 +35,11 @@ module Users
         # Set instance variables for rate limiting display
         @retry_after = session[:retry_after] || 0
         @is_rate_limited = session[:is_rate_limited] || false
-        
+
         # Clear session variables after displaying
         session.delete(:retry_after)
         session.delete(:is_rate_limited)
-        
+
         super
       end
 
@@ -73,7 +73,7 @@ module Users
 
       def rate_limited?
         # Check if Rack::Attack has already flagged this request
-        request.env["rack.attack.matched"] == "password_reset/ip" || 
+        request.env["rack.attack.matched"] == "password_reset/ip" ||
         request.env["rack.attack.matched"] == "password_reset/email"
       end
 
@@ -82,16 +82,16 @@ module Users
         retry_after = request.env["rack.attack.retry_after"] || 300
         minutes = (retry_after / 60.0).ceil
         time_text = minutes == 1 ? "1 minute" : "#{minutes} minutes"
-        
+
         error_message = "Too many password reset attempts. Please try again in #{time_text}."
-        
+
         # Set session variables for the view
         session[:retry_after] = retry_after
         session[:is_rate_limited] = true
-        
+
         # Add error to the resource
         resource.errors.add(:base, error_message)
-        
+
         # Log the rate limit
         log_data = {
           message: "Password reset rate limited",
@@ -101,7 +101,7 @@ module Users
           timestamp: Time.current.iso8601
         }
         Rails.logger.warn(log_data.to_json)
-        
+
         # Render the form with error
         respond_with(resource)
       end
