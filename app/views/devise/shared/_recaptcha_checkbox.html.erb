@@ -1,0 +1,6 @@
+<% site_key = ENV["RECAPTCHA_SITE_KEY"] || Rails.application.credentials.dig(:recaptcha, :site_key) %>
+<% if site_key.present? %>
+  <div class="mb-3">
+    <%= recaptcha_tags %>
+  </div>
+<% end %>

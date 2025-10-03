@@ -1,0 +1,6 @@
+<%# Honeypot field - hidden from humans, traps bots %>
+<div class="d-none" aria-hidden="true">
+  <%= label_tag :website, "Leave this field blank" %>
+  <%= text_field_tag :website, nil, autocomplete: "off", tabindex: "-1" %>
+</div>
+

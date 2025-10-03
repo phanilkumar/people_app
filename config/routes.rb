@@ -1,7 +1,10 @@
 Rails.application.routes.draw do
   get "home/index"
   devise_for :users, controllers: {
-    omniauth_callbacks: "users/omniauth_callbacks"
+    omniauth_callbacks: "users/omniauth_callbacks",
+    passwords: "users/passwords",
+    confirmations: "users/confirmations",
+    unlocks: "users/unlocks"
     # Use Devise default sessions controller
   }
   # Legal pages

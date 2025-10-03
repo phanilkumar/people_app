@@ -4,6 +4,24 @@ class Rack::Attack
   self.cache.store = Rails.cache
 
   # ----------------------------
+  # Blocklists
+  # ----------------------------
+  
+  # Block requests with no user agent (likely bots)
+  blocklist('block_empty_user_agent') do |req|
+    devise_paths = ['/users/password', '/users/confirmation', '/users/sign_in', '/users']
+    if devise_paths.include?(req.path) && req.post?
+      is_blocked = req.user_agent.blank?
+      
+      if is_blocked
+        Rails.logger.warn("[Rack::Attack] BLOCKED - Empty user agent - IP: #{req.ip}, Path: #{req.path}")
+      end
+      
+      is_blocked
+    end
+  end
+
+  # ----------------------------
   # Global Request Throttling
   # ----------------------------
   throttle("req/ip", limit: 300, period: 5.minutes, &:ip)
@@ -65,6 +83,32 @@ end
     req.ip if req.post? && req.path =~ /password|reset/
   end
 
+  # Throttle password reset requests by email
+  throttle('password_reset/email', limit: 5, period: 1.hour) do |req|
+    if req.path == '/users/password' && req.post?
+      req.params.dig('user', 'email')&.to_s&.downcase&.presence
+    end
+  end
+
+  # ----------------------------
+  # Email Confirmation Throttling
+  # ----------------------------
+
+  # Throttle confirmation resend by email
+  throttle('confirmation/email', limit: 5, period: 1.hour) do |req|
+    if req.path == '/users/confirmation' && req.post?
+      req.params.dig('user', 'email')&.to_s&.downcase&.presence
+    end
+  end
+
+  # ----------------------------
+  # Throttle confirmation resend by IP
+  throttle('confirmation/ip', limit: 5, period: 1.hour) do |req|
+    if req.path == '/users/confirmation' && req.post?
+      req.ip
+    end
+  end
+  
   # ----------------------------
   # Responses
   # ----------------------------
