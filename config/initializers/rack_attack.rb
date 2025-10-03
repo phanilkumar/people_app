@@ -6,17 +6,17 @@ class Rack::Attack
   # ----------------------------
   # Blocklists
   # ----------------------------
-
+  
   # Block requests with no user agent (likely bots)
-  blocklist("block_empty_user_agent") do |req|
-    devise_paths = [ "/users/password", "/users/confirmation", "/users/sign_in", "/users" ]
+  blocklist('block_empty_user_agent') do |req|
+    devise_paths = ['/users/password', '/users/confirmation', '/users/sign_in', '/users']
     if devise_paths.include?(req.path) && req.post?
       is_blocked = req.user_agent.blank?
-
+      
       if is_blocked
         Rails.logger.warn("[Rack::Attack] BLOCKED - Empty user agent - IP: #{req.ip}, Path: #{req.path}")
       end
-
+      
       is_blocked
     end
   end
@@ -84,9 +84,9 @@ end
   end
 
   # Throttle password reset requests by email
-  throttle("password_reset/email", limit: 5, period: 1.hour) do |req|
-    if req.path == "/users/password" && req.post?
-      req.params.dig("user", "email")&.to_s&.downcase&.presence
+  throttle('password_reset/email', limit: 5, period: 1.hour) do |req|
+    if req.path == '/users/password' && req.post?
+      req.params.dig('user', 'email')&.to_s&.downcase&.presence
     end
   end
 
@@ -95,34 +95,41 @@ end
   # ----------------------------
 
   # Throttle confirmation resend by email
-  throttle("confirmation/email", limit: 5, period: 1.hour) do |req|
-    if req.path == "/users/confirmation" && req.post?
-      req.params.dig("user", "email")&.to_s&.downcase&.presence
+  throttle('confirmation/email', limit: 5, period: 1.hour) do |req|
+    if req.path == '/users/confirmation' && req.post?
+      req.params.dig('user', 'email')&.to_s&.downcase&.presence
     end
   end
 
   # ----------------------------
+  # Confirmation Throttling
+  # ----------------------------
+
   # Throttle confirmation resend by IP
-  throttle("confirmation/ip", limit: 5, period: 1.hour) do |req|
-    if req.path == "/users/confirmation" && req.post?
+  throttle('confirmation/ip', limit: 5, period: 1.hour) do |req|
+    if req.path == '/users/confirmation' && req.post?
       req.ip
     end
   end
 
-  Throttle unlock resend by IP
-  throttle("unlock/ip", limit: 5, period: 1.hour) do |req|
-    if req.path == "/users/unlock" && req.post?
+  # ----------------------------
+  # Unlock Throttling
+  # ----------------------------
+
+  # Throttle unlock resend by IP
+  throttle('unlock/ip', limit: 5, period: 1.hour) do |req|
+    if req.path == '/users/unlock' && req.post?
       req.ip
     end
   end
 
   # Throttle unlock resend by email
-  throttle("unlock/email", limit: 3, period: 1.hour) do |req|
-    if req.path == "/users/unlock" && req.post?
-      req.params.dig("user", "email")&.to_s&.downcase&.presence
+  throttle('unlock/email', limit: 5, period: 1.hour) do |req|
+    if req.path == '/users/unlock' && req.post?
+      req.params.dig('user', 'email')&.to_s&.downcase&.presence
     end
   end
-
+  
   # ----------------------------
   # Responses
   # ----------------------------
