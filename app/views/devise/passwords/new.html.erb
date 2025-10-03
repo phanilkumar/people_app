@@ -4,8 +4,25 @@
       <div class="card-header">
         <h2 class="text-center mb-0">Forgot your password?</h2>
       </div>
-      <div class="card-body">
-        <%= form_for(resource, as: resource_name, url: password_path(resource_name), html: { method: :post, class: "needs-validation", novalidate: true }) do |f| %>
+      <div class="card-body" 
+           data-controller="rate-limit" 
+           data-rate-limit-retry-after-value="<%= @retry_after || 0 %>"
+           data-rate-limit-is-rate-limited-value="<%= @is_rate_limited || false %>">
+        
+        <!-- Flash messages for rate limiting -->
+        <% if flash[:alert] && flash[:alert].include?("Too many") %>
+          <div class="alert alert-danger" data-rate-limit-target="errorContainer">
+            <strong>Rate Limit Exceeded</strong><br>
+            <%= flash[:alert] %>
+          </div>
+        <% else %>
+          <!-- Hidden error container for JavaScript -->
+          <div data-rate-limit-target="errorContainer" style="display: none;"></div>
+        <% end %>
+        
+        <%= form_for(resource, as: resource_name, url: password_path(resource_name), 
+                     html: { method: :post, class: "needs-validation", novalidate: true, 
+                             data: { rate_limit_target: "form" } }) do |f| %>
           <%= render "devise/shared/error_messages", resource: resource %>
           <%= render "devise/shared/honeypot" %>
 
@@ -20,7 +37,9 @@
           <%= render "devise/shared/recaptcha_checkbox" %>
 
           <div class="d-grid">
-            <%= f.submit "Send me reset password instructions", class: "btn btn-primary btn-lg" %>
+            <%= f.submit "Send me reset password instructions", 
+                         class: "btn btn-primary btn-lg", 
+                         data: { rate_limit_target: "submitButton" } %>
           </div>
         <% end %>
 
