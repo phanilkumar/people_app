@@ -79,7 +79,7 @@ end
   # ----------------------------
   # Password Reset Throttling
   # ----------------------------
-  throttle("password_resets/ip", limit: 5, period: 1.hour) do |req|
+  throttle("password_reset/ip", limit: 5, period: 1.hour) do |req|
     req.ip if req.post? && req.path =~ /password|reset/
   end
 
