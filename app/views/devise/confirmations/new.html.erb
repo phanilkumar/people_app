@@ -7,7 +7,6 @@
       <div class="card-body">
         <%= form_for(resource, as: resource_name, url: confirmation_path(resource_name), html: { method: :post, class: "needs-validation", novalidate: true }) do |f| %>
           <%= render "devise/shared/error_messages", resource: resource %>
-          <%= render "devise/shared/honeypot" %>
 
           <div class="mb-3">
             <%= f.label :email, class: "form-label" %>
@@ -16,8 +15,6 @@
               Please provide a valid email.
             </div>
           </div>
-
-          <%= render "devise/shared/recaptcha_checkbox" %>
 
           <div class="d-grid">
             <%= f.submit "Resend confirmation instructions", class: "btn btn-primary btn-lg" %>
