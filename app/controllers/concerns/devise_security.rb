@@ -8,5 +8,4 @@ module DeviseSecurity
   end
 
   private
-
 end

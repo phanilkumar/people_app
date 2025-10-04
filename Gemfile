@@ -81,4 +81,3 @@ gem "rack-attack", "~> 6.7"
 
 # Local GeoIP lookups via MaxMind GeoLite2 database
 gem "maxminddb"
-
