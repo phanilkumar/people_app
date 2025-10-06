@@ -1,11 +1,8 @@
 Rails.application.routes.draw do
   get "home/index"
   devise_for :users, controllers: {
-    omniauth_callbacks: "users/omniauth_callbacks",
-    passwords: "users/passwords",
-    confirmations: "users/confirmations",
-    unlocks: "users/unlocks"
-    # Use Devise default sessions controller
+    omniauth_callbacks: "users/omniauth_callbacks"
+    # Use Devise default controllers for all other actions
   }
   # Legal pages
   get "/terms", to: "legal#terms", as: :terms
@@ -19,6 +16,9 @@ Rails.application.routes.draw do
   # Render dynamic PWA files from app/views/pwa/* (remember to link manifest in application.html.erb)
   # get "manifest" => "rails/pwa#manifest", as: :pwa_manifest
   # get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker
+
+  # Favicon route
+  get "favicon.ico", to: redirect("/assets/favicon.ico", status: 301)
 
   # Defines the root path route ("/")
   root "home#index"

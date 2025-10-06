@@ -2,6 +2,7 @@ import { Controller } from "@hotwired/stimulus"
 
 // Moves the global flash alert (from layout) into the Devise login card
 // without changing the Devise view template.
+// Version: 2.0 - Fixed Account Locked message issue
 export default class extends Controller {
   connect() {
     try {
@@ -20,12 +21,25 @@ export default class extends Controller {
       if (cardBody.querySelector('[data-inserted-flash="true"]')) return
 
       const messageText = this.extractText(globalAlert)
+      
+      // Debug logging
+      console.log('Flash message text:', messageText)
 
+      // Only show "Account Locked" for actual lockout messages
+      const isAccountLocked = messageText.toLowerCase().includes('locked') || 
+                             messageText.toLowerCase().includes('unlock')
+      
+      console.log('Is account locked?', isAccountLocked)
+      
+      const alertTitle = isAccountLocked ? "⚠️ Account Locked" : "⚠️ Authentication Issue"
+      
+      console.log('Alert title:', alertTitle)
+      
       const wrapper = document.createElement('div')
       wrapper.setAttribute('data-inserted-flash', 'true')
       wrapper.innerHTML = `
         <div class="alert alert-danger" role="alert">
-          <strong>⚠️ Account Locked</strong>
+          <strong>${alertTitle}</strong>
           <p class="mb-0 mt-2">${this.escapeHtml(messageText)}</p>
         </div>
       `

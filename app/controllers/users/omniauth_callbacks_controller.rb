@@ -15,7 +15,7 @@ class Users::OmniauthCallbacksController < Devise::OmniauthCallbacksController
       # User already exists with this OAuth provider
       if oauth_source == "signup"
         # User tried to sign up but account already exists - redirect to login
-        flash[:alert] = "An account with this email already exists. Please sign in with Google instead."
+        flash[:alert] = "An account with this email already exists. Please sign in instead of creating a new account."
         redirect_to new_user_session_path
       else
         # User is signing in normally
