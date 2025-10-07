@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+
+# Test with coverage script
+# Usage: bin/test_with_coverage [test_files]
+
+set -e
+
+echo "🧪 Running tests with code coverage..."
+
+# Set environment variables
+export RAILS_ENV=test
+export DB_HOST=localhost
+export DB_PORT=5433
+
+# Clean up previous coverage reports
+echo "🧹 Cleaning up previous coverage reports..."
+rm -rf coverage/
+
+# Run the tests
+echo "🚀 Running RSpec tests..."
+if [ $# -eq 0 ]; then
+  # Run all tests
+  bundle exec rspec --format progress
+else
+  # Run specific test files
+  bundle exec rspec "$@" --format progress
+fi
+
+# Check if coverage report was generated
+if [ -d "coverage" ]; then
+  echo "📊 Coverage report generated successfully!"
+  echo "📁 Coverage report location: $(pwd)/coverage/index.html"
+  echo ""
+  echo "📈 Coverage Summary:"
+  echo "==================="
+  
+  # Display coverage summary
+  if command -v grep &> /dev/null; then
+    grep -A 20 "Coverage report generated" coverage/index.html 2>/dev/null || echo "Coverage details available in HTML report"
+  fi
+  
+  echo ""
+  echo "🌐 To view the detailed coverage report, open:"
+  echo "   file://$(pwd)/coverage/index.html"
+  echo ""
+  echo "📋 Or run: open coverage/index.html"
+else
+  echo "❌ No coverage report generated. Check your test configuration."
+  exit 1
+fi

@@ -34,9 +34,9 @@ class User < ApplicationRecord
   # Require name on registration; capture for all types of registrations
   validates :name, presence: true, on: :create
   validates :name, length: { minimum: 1, maximum: 100 }, allow_blank: true
-  validates :name, format: { 
-    with: /\A[\p{L}\p{M}\s\-'\.]+\z/u, 
-    message: "can only contain letters, spaces, hyphens, apostrophes, and periods" 
+  validates :name, format: {
+    with: /\A[\p{L}\p{M}\s\-'\.]+\z/u,
+    message: "can only contain letters, spaces, hyphens, apostrophes, and periods"
   }, allow_blank: true, if: -> { name.present? }
 
   # Normalize phone number before validations so uniqueness checks use the normalized value

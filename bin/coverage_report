@@ -1,0 +1,186 @@
+#!/usr/bin/env bash
+
+# Comprehensive coverage report script
+# Usage: bin/coverage_report [options]
+
+set -e
+
+# Default values
+COVERAGE_THRESHOLD=90
+VERBOSE=false
+OPEN_REPORT=false
+RUN_ALL_TESTS=false
+
+# Parse command line arguments
+while [[ $# -gt 0 ]]; do
+  case $1 in
+    --threshold)
+      COVERAGE_THRESHOLD="$2"
+      shift 2
+      ;;
+    --verbose|-v)
+      VERBOSE=true
+      shift
+      ;;
+    --open|-o)
+      OPEN_REPORT=true
+      shift
+      ;;
+    --all|-a)
+      RUN_ALL_TESTS=true
+      shift
+      ;;
+    --help|-h)
+      echo "Usage: bin/coverage_report [options]"
+      echo ""
+      echo "Options:"
+      echo "  --threshold N    Set minimum coverage threshold (default: 90)"
+      echo "  --verbose, -v    Show verbose output"
+      echo "  --open, -o       Open coverage report in browser"
+      echo "  --all, -a        Run all test suites"
+      echo "  --help, -h       Show this help message"
+      echo ""
+      echo "Examples:"
+      echo "  bin/coverage_report                    # Run with default settings"
+      echo "  bin/coverage_report --threshold 95    # Set 95% threshold"
+      echo "  bin/coverage_report --verbose --open   # Verbose output and open report"
+      echo "  bin/coverage_report --all             # Run all test suites"
+      exit 0
+      ;;
+    *)
+      echo "Unknown option: $1"
+      echo "Use --help for usage information"
+      exit 1
+      ;;
+  esac
+done
+
+echo "🧪 Running comprehensive test coverage analysis..."
+echo "📊 Coverage threshold: ${COVERAGE_THRESHOLD}%"
+echo ""
+
+# Set environment variables
+export RAILS_ENV=test
+export DB_HOST=localhost
+export DB_PORT=5433
+
+# Clean up previous coverage reports
+echo "🧹 Cleaning up previous coverage reports..."
+rm -rf coverage/
+
+# Update SimpleCov configuration with threshold
+cat > spec/simplecov_config.rb << EOF
+require 'simplecov'
+
+SimpleCov.start 'rails' do
+  minimum_coverage ${COVERAGE_THRESHOLD}
+  
+  add_filter '/spec/'
+  add_filter '/config/'
+  add_filter '/db/'
+  add_filter '/bin/'
+  add_filter '/lib/tasks/'
+  add_filter '/vendor/'
+  add_filter '/node_modules/'
+  add_filter '/app/assets/'
+  add_filter '/app/helpers/'
+  add_filter '/app/mailers/'
+  add_filter '/app/jobs/'
+  add_filter '/app/channels/'
+  
+  add_group 'Models', 'app/models'
+  add_group 'Controllers', 'app/controllers'
+  add_group 'Services', 'app/services'
+  add_group 'Libraries', 'lib'
+  
+  merge_timeout 3600
+  
+  formatter SimpleCov::Formatter::MultiFormatter.new([
+    SimpleCov::Formatter::HTMLFormatter,
+    SimpleCov::Formatter::SimpleFormatter
+  ])
+  
+  track_files 'app/**/*.rb'
+  
+  add_filter do |source_file|
+    source_file.filename.include?('spec/') ||
+    source_file.filename.include?('test/') ||
+    source_file.filename.include?('config/') ||
+    source_file.filename.include?('db/') ||
+    source_file.filename.include?('bin/') ||
+    source_file.filename.include?('vendor/') ||
+    source_file.filename.include?('node_modules/')
+  end
+end
+
+SimpleCov.coverage_dir 'coverage'
+EOF
+
+# Run tests based on options
+if [ "$RUN_ALL_TESTS" = true ]; then
+  echo "🚀 Running all test suites..."
+  bundle exec rspec --format progress
+else
+  echo "🚀 Running User model tests..."
+  bundle exec rspec spec/models/user_*.rb --format progress
+fi
+
+# Check if coverage report was generated
+if [ -d "coverage" ]; then
+  echo ""
+  echo "📊 Coverage report generated successfully!"
+  echo "📁 Coverage report location: $(pwd)/coverage/index.html"
+  echo ""
+  
+  # Extract and display coverage percentage
+  if [ -f "coverage/.resultset.json" ]; then
+    COVERAGE_PERCENT=$(ruby -rjson -e "
+      data = JSON.parse(File.read('coverage/.resultset.json'))
+      coverage = data.values.first['coverage']
+      total_lines = coverage.values.count { |line| line.is_a?(Array) && line[0] }
+      covered_lines = coverage.values.count { |line| line.is_a?(Array) && line[0] && line[1] > 0 }
+      percentage = total_lines > 0 ? (covered_lines.to_f / total_lines * 100).round(2) : 0
+      puts percentage
+    ")
+    
+    echo "📈 Current Coverage: ${COVERAGE_PERCENT}%"
+    echo "🎯 Target Coverage: ${COVERAGE_THRESHOLD}%"
+    echo ""
+    
+    if (( $(echo "$COVERAGE_PERCENT >= $COVERAGE_THRESHOLD" | bc -l) )); then
+      echo "✅ Coverage target achieved!"
+    else
+      echo "❌ Coverage below threshold. Need to improve by $((COVERAGE_THRESHOLD - COVERAGE_PERCENT))%"
+    fi
+  fi
+  
+  echo ""
+  echo "🌐 To view the detailed coverage report:"
+  echo "   file://$(pwd)/coverage/index.html"
+  echo ""
+  
+  if [ "$OPEN_REPORT" = true ]; then
+    echo "🔍 Opening coverage report in browser..."
+    if command -v open &> /dev/null; then
+      open coverage/index.html
+    elif command -v xdg-open &> /dev/null; then
+      xdg-open coverage/index.html
+    else
+      echo "Please open the coverage report manually: coverage/index.html"
+    fi
+  fi
+  
+  if [ "$VERBOSE" = true ]; then
+    echo ""
+    echo "📋 Coverage Details:"
+    echo "==================="
+    if [ -f "coverage/index.html" ]; then
+      # Extract coverage details from HTML (basic parsing)
+      echo "Detailed coverage information is available in the HTML report."
+    fi
+  fi
+  
+else
+  echo "❌ No coverage report generated. Check your test configuration."
+  exit 1
+fi

@@ -288,7 +288,7 @@ RSpec.describe User, type: :model do
           '0123456789', # doesn't start with 6-9
           '987654321',  # too short
           '987654321a',  # contains letters
-          '+91987654321', # too short with country code
+          '+91987654321' # too short with country code
         ]
 
         invalid_phones.each do |phone|
@@ -444,7 +444,7 @@ RSpec.describe User, type: :model do
           'TestPass123! ', # trailing space
           ' TestPass123!', # leading space
           'TestPass123! ', # trailing space
-          'TestPass123! ', # trailing space
+          'TestPass123! ' # trailing space
         ]
 
         invalid_passwords.each do |password|
@@ -647,10 +647,10 @@ RSpec.describe User, type: :model do
         user.save!
         user.locked_at = Time.current
         user.failed_attempts = 5
-        
+
         # Mock the unlock_in method
         allow(User).to receive(:unlock_in).and_return(30.minutes)
-        
+
         remaining_time = user.remaining_lock_time
         expect(remaining_time).to be > 0
         expect(remaining_time).to be <= 1800 # 30 minutes in seconds
@@ -669,7 +669,7 @@ RSpec.describe User, type: :model do
         user.save!
         user.locked_at = 1.hour.ago
         allow(User).to receive(:unlock_in).and_return(30.minutes)
-        
+
         expect(user.remaining_lock_time).to eq(0)
       end
     end
@@ -848,7 +848,7 @@ RSpec.describe User, type: :model do
         user.skip_confirmation!
         user.save!
         original_phone = user.phone_number
-        
+
         # Simulate OAuth update
         user.password = nil
         user.password_confirmation = nil
@@ -858,7 +858,7 @@ RSpec.describe User, type: :model do
           name: 'OAuth User',
           image: 'https://example.com/avatar.jpg'
         )
-        
+
         user.reload
         expect(user.provider).to eq('google_oauth2')
         expect(user.uid).to eq('123456789')
@@ -909,14 +909,14 @@ RSpec.describe User, type: :model do
         user1 = User.new(valid_attributes.merge(oauth_attributes))
         user1.skip_confirmation!
         user1.save!
-        
+
         # Test OAuth query performance
         start_time = Time.current
         1000.times do
           User.where(provider: 'google_oauth2', uid: '123456789').first
         end
         end_time = Time.current
-        
+
         # Should complete in reasonable time (less than 1 second)
         expect(end_time - start_time).to be < 1.0
       end

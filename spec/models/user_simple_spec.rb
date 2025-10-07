@@ -23,7 +23,7 @@ RSpec.describe User, type: :model do
     context 'Basic User Creation' do
       it 'creates a valid user with all required fields' do
         user = User.new(valid_attributes)
-        
+
         expect(user).to be_valid
         user.skip_confirmation!
         expect { user.save! }.not_to raise_error
@@ -57,7 +57,7 @@ RSpec.describe User, type: :model do
         user1 = User.new(valid_attributes)
         user1.skip_confirmation!
         user1.save!
-        
+
         user2 = User.new(
           email: 'TEST@EXAMPLE.COM',
           password: 'TestPass123!',
@@ -65,7 +65,7 @@ RSpec.describe User, type: :model do
           name: 'Test User Two',
           phone_number: '+919876543211'
         )
-        
+
         expect(user2).not_to be_valid
         expect(user2.errors[:email]).to include('has already been taken')
       end
@@ -102,7 +102,7 @@ RSpec.describe User, type: :model do
           name: 'John123',
           phone_number: '+919876543210'
         )
-        
+
         expect(user).not_to be_valid
         expect(user.errors[:name]).to include('can only contain letters, spaces, hyphens, apostrophes, and periods')
       end
@@ -125,7 +125,7 @@ RSpec.describe User, type: :model do
         user1 = User.new(valid_attributes)
         user1.skip_confirmation!
         user1.save!
-        
+
         user2 = User.new(
           email: 'test2@example.com',
           password: 'TestPass123!',
@@ -133,7 +133,7 @@ RSpec.describe User, type: :model do
           name: 'Test User Two',
           phone_number: '+919876543210'
         )
-        
+
         expect(user2).not_to be_valid
         expect(user2.errors[:phone_number]).to include('has already been taken')
       end
@@ -167,7 +167,7 @@ RSpec.describe User, type: :model do
           name: 'Test User',
           phone_number: '+919876543210'
         )
-        
+
         expect(user).not_to be_valid
         expect(user.errors[:password]).to include('is too short (minimum is 8 characters)')
       end
@@ -181,11 +181,11 @@ RSpec.describe User, type: :model do
           provider: 'google_oauth2',
           uid: '123456789'
         )
-        
+
         user = User.new(oauth_attributes)
         user.skip_confirmation!
         user.save!
-        
+
         expect(user).to be_persisted
         expect(user.provider).to eq('google_oauth2')
         expect(user.uid).to eq('123456789')
@@ -194,7 +194,7 @@ RSpec.describe User, type: :model do
       it 'identifies OAuth users' do
         oauth_user = User.new(provider: 'google_oauth2', uid: '123456789')
         regular_user = User.new(provider: nil, uid: nil)
-        
+
         expect(oauth_user.send(:oauth_user?)).to be true
         expect(regular_user.send(:oauth_user?)).to be false
       end
@@ -235,7 +235,7 @@ RSpec.describe User, type: :model do
           name: '李小明',
           phone_number: '+919876543210'
         )
-        
+
         expect(user).to be_valid
       end
 
@@ -247,7 +247,7 @@ RSpec.describe User, type: :model do
           name: 'A' * 100,
           phone_number: '+919876543210'
         )
-        
+
         expect(user).to be_valid
       end
 
@@ -259,7 +259,7 @@ RSpec.describe User, type: :model do
           name: 'A' * 101,
           phone_number: '+919876543210'
         )
-        
+
         expect(user).not_to be_valid
         expect(user.errors[:name]).to include('is too long (maximum is 100 characters)')
       end
@@ -271,9 +271,9 @@ RSpec.describe User, type: :model do
           email: 'integration@example.com',
           name: 'Integration User'
         )
-        
+
         user = User.new(integration_attributes)
-        
+
         expect(user).to be_valid
         user.skip_confirmation!
         expect { user.save! }.not_to raise_error
@@ -288,17 +288,17 @@ RSpec.describe User, type: :model do
           email: 'update@example.com',
           name: 'Update User'
         )
-        
+
         user = User.new(update_attributes)
         user.skip_confirmation!
         user.save!
-        
+
         user.name = 'Updated Name'
         user.phone_number = '+919876543211'
         # Don't change password for updates to avoid password validation
         user.password = nil
         user.password_confirmation = nil
-        
+
         expect(user).to be_valid
         expect { user.save! }.not_to raise_error
         expect(user.name).to eq('Updated Name')
@@ -310,11 +310,11 @@ RSpec.describe User, type: :model do
           email: 'delete@example.com',
           name: 'Delete User'
         )
-        
+
         user = User.new(delete_attributes)
         user.skip_confirmation!
         user.save!
-        
+
         user_id = user.id
         expect(user.destroy).to be_truthy
         expect(User.find_by(id: user_id)).to be_nil

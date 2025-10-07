@@ -253,7 +253,7 @@ RSpec.describe User, type: :model do
           '0123456789', # doesn't start with 6-9
           '987654321',  # too short
           '987654321a',  # contains letters
-          '+91987654321', # too short with country code
+          '+91987654321' # too short with country code
         ]
 
         invalid_phones.each do |phone|
@@ -370,7 +370,7 @@ RSpec.describe User, type: :model do
           'TESTPASS123!', # no lowercase
           'TestPass!', # no digits
           'TestPass123', # no special characters
-          'Test Pass123!', # contains spaces
+          'Test Pass123!' # contains spaces
         ]
 
         invalid_passwords.each do |password|
