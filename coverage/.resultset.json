@@ -1,6 +1,54 @@
 {
   "RSpec": {
     "coverage": {
+      "/Users/phanindra/Documents/ecommerce_app/app/controllers/legal_controller.rb": {
+        "lines": [
+          1,
+          1,
+          15,
+          15,
+          15,
+          null,
+          null,
+          null,
+          1,
+          14,
+          14,
+          14,
+          null,
+          null,
+          null
+        ]
+      },
+      "/Users/phanindra/Documents/ecommerce_app/app/controllers/application_controller.rb": {
+        "lines": [
+          1,
+          null,
+          1,
+          null,
+          null,
+          1,
+          null,
+          1,
+          null,
+          1,
+          0,
+          0,
+          null,
+          null,
+          null,
+          1,
+          0,
+          null,
+          null,
+          null,
+          1,
+          0,
+          0,
+          null,
+          null
+        ]
+      },
       "/Users/phanindra/Documents/ecommerce_app/app/models/user.rb": {
         "lines": [
           1,
@@ -237,43 +285,6 @@
           null
         ]
       },
-      "/Users/phanindra/Documents/ecommerce_app/app/controllers/home_controller.rb": {
-        "lines": [
-          1,
-          1,
-          null,
-          null
-        ]
-      },
-      "/Users/phanindra/Documents/ecommerce_app/app/controllers/application_controller.rb": {
-        "lines": [
-          1,
-          null,
-          1,
-          null,
-          null,
-          1,
-          null,
-          1,
-          null,
-          1,
-          0,
-          0,
-          null,
-          null,
-          null,
-          1,
-          0,
-          null,
-          null,
-          null,
-          1,
-          0,
-          0,
-          null,
-          null
-        ]
-      },
       "/Users/phanindra/Documents/ecommerce_app/app/controllers/concerns/devise_security.rb": {
         "lines": [
           null,
@@ -290,19 +301,8 @@
         ],
         "branches": {}
       },
-      "/Users/phanindra/Documents/ecommerce_app/app/controllers/legal_controller.rb": {
+      "/Users/phanindra/Documents/ecommerce_app/app/controllers/home_controller.rb": {
         "lines": [
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          null,
-          0,
-          0,
-          0,
           0,
           0,
           0,
@@ -556,6 +556,6 @@
         "branches": {}
       }
     },
-    "timestamp": 1759830744
+    "timestamp": 1759833229
   }
 }
