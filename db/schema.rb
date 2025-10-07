@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2025_09_27_174600) do
+ActiveRecord::Schema[8.0].define(version: 2025_10_07_070045) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -28,7 +28,7 @@ ActiveRecord::Schema[8.0].define(version: 2025_09_27_174600) do
     t.string "unconfirmed_email"
     t.string "provider"
     t.string "uid"
-    t.string "name"
+    t.string "name", null: false
     t.string "image"
     t.datetime "timeout_in"
     t.integer "sign_in_count"
@@ -36,15 +36,16 @@ ActiveRecord::Schema[8.0].define(version: 2025_09_27_174600) do
     t.datetime "last_sign_in_at"
     t.string "current_sign_in_ip"
     t.string "last_sign_in_ip"
-    t.string "phone_number"
+    t.string "phone_number", null: false
     t.integer "failed_attempts", default: 0, null: false
     t.string "unlock_token"
     t.datetime "locked_at"
     t.index "lower((email)::text)", name: "index_users_on_lower_email", unique: true
     t.index ["confirmation_token"], name: "index_users_on_confirmation_token", unique: true
     t.index ["phone_number"], name: "index_users_on_phone_number", unique: true
+    t.index ["provider", "uid"], name: "index_users_on_provider_uid", unique: true
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
     t.index ["unlock_token"], name: "index_users_on_unlock_token", unique: true
-    t.check_constraint "phone_number::text ~ '^\\+91[6-9]\\d{9}$'::text OR phone_number IS NULL", name: "phone_number_format"
+    t.check_constraint "phone_number IS NULL OR phone_number::text ~ '^\\+91[6-9]\\d{9}$'::text OR phone_number::text ~ '^0[6-9]\\d{9}$'::text OR phone_number::text ~ '^[6-9]\\d{9}$'::text", name: "phone_number_format"
   end
 end
