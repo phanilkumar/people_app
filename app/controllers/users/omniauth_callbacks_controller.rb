@@ -68,8 +68,13 @@ class Users::OmniauthCallbacksController < Devise::OmniauthCallbacksController
   def oauth_auth
     auth = request.env["omniauth.auth"]
     return auth if auth.present?
-    mock = OmniAuth.config.mock_auth[:google_oauth2] rescue nil
-    return mock if defined?(OmniAuth::AuthHash) && mock.is_a?(OmniAuth::AuthHash)
+
+    # In test environment, try to get mock auth
+    if Rails.env.test?
+      mock = OmniAuth.config.mock_auth[:google_oauth2] rescue nil
+      return mock if mock.present?
+    end
+
     nil
   end
 end
