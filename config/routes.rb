@@ -4,12 +4,12 @@ Rails.application.routes.draw do
     omniauth_callbacks: "users/omniauth_callbacks",
     sessions: "users/sessions"
   }
-  
+
   # Phone authentication routes within Devise scope
   devise_scope :user do
-    get '/phone_otp_verification', to: 'users/sessions#phone_otp_verification', as: :phone_otp_verification
-    post '/verify_phone_otp', to: 'users/sessions#verify_phone_otp'
-    post '/resend_phone_otp', to: 'users/sessions#resend_phone_otp'
+    get "/phone_otp_verification", to: "users/sessions#phone_otp_verification", as: :phone_otp_verification
+    post "/verify_phone_otp", to: "users/sessions#verify_phone_otp"
+    post "/resend_phone_otp", to: "users/sessions#resend_phone_otp"
   end
   # Legal pages
   get "/terms", to: "legal#terms", as: :terms
