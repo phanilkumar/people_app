@@ -3,36 +3,92 @@
     <div class="card">
       <div class="card-header">
         <h2 class="text-center mb-0">Log in</h2>
+        <ul class="nav nav-tabs card-header-tabs" role="tablist">
+          <li class="nav-item" role="presentation">
+            <button class="nav-link <%= 'active' unless params[:phone_login] %>" 
+                    onclick="showEmailLogin()" type="button">Email</button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link <%= 'active' if params[:phone_login] %>" 
+                    onclick="showPhoneLogin()" type="button">Phone</button>
+          </li>
+        </ul>
       </div>
       <div class="card-body">
-        <%= form_for(resource, as: resource_name, url: session_path(resource_name), html: { class: "needs-validation", novalidate: true }) do |f| %>
-          <div class="mb-3">
-            <%= f.label :email, class: "form-label" %>
-            <%= f.email_field :email, autofocus: true, autocomplete: "email", class: "form-control", required: true %>
-            <div class="invalid-feedback">
-              Please provide a valid email.
-            </div>
-          </div>
-
-          <div class="mb-3">
-            <%= f.label :password, class: "form-label" %>
-            <%= f.password_field :password, autocomplete: "current-password", class: "form-control", required: true %>
-            <div class="invalid-feedback">
-              Please provide your password.
-            </div>
-          </div>
-
-          <% if devise_mapping.rememberable? %>
-            <div class="mb-3 form-check">
-              <%= f.check_box :remember_me, class: "form-check-input" %>
-              <%= f.label :remember_me, class: "form-check-label" %>
+        <%= render "shared/flash_messages" %>
+        
+        <!-- Email Login Form -->
+        <div id="email-login" style="<%= 'display: none;' if params[:phone_login] %>">
+          <% if resource.present? %>
+            <%# IMPORTANT: data-turbo="false" for proper Devise redirect %>
+            <%= form_for(resource, as: resource_name, url: session_path(resource_name), 
+                html: { class: "needs-validation", novalidate: true, data: { turbo: false } }) do |f| %>
+              <div class="mb-3">
+                <%= f.label :email, class: "form-label" %>
+                <%= f.email_field :email, autofocus: true, autocomplete: "email", 
+                    class: "form-control", required: true %>
+                <div class="invalid-feedback">
+                  Please provide a valid email.
+                </div>
+              </div>
+              
+              <div class="mb-3">
+                <%= f.label :password, class: "form-label" %>
+                <%= f.password_field :password, autocomplete: "current-password", 
+                    class: "form-control", required: true %>
+                <div class="invalid-feedback">
+                  Please provide your password.
+                </div>
+              </div>
+              
+              <% if devise_mapping.rememberable? %>
+                <div class="mb-3 form-check">
+                  <%= f.check_box :remember_me, class: "form-check-input" %>
+                  <%= f.label :remember_me, class: "form-check-label" %>
+                </div>
+              <% end %>
+              
+              <div class="d-grid">
+                <%= f.submit "Log in", class: "btn btn-primary btn-lg", 
+                    data: { disable_with: "Logging in..." } %>
+              </div>
+            <% end %>
+          <% else %>
+            <div class="alert alert-warning">
+              Please refresh the page to continue.
             </div>
           <% end %>
-
-          <div class="d-grid">
-            <%= f.submit "Log in", class: "btn btn-primary btn-lg" %>
-          </div>
-        <% end %>
+        </div>
+        
+        <!-- Phone Login Form -->
+        <div id="phone-login" style="<%= 'display: none;' unless params[:phone_login] %>">
+          <% if resource.present? %>
+            <%# IMPORTANT: data-turbo="false" for proper Devise redirect %>
+            <%= form_for(resource, as: resource_name, url: session_path(resource_name), 
+                html: { data: { turbo: false } }) do |f| %>
+              <%= f.hidden_field :phone_login, value: "true" %>
+              
+              <div class="mb-3">
+                <%= f.label :phone_number, "Phone Number", class: "form-label" %>
+                <%= f.telephone_field :phone_number, class: "form-control",
+                    placeholder: "+91XXXXXXXXXX", required: true, 
+                    autocomplete: "tel" %>
+                <div class="form-text">
+                  Enter your registered phone number
+                </div>
+              </div>
+              
+              <div class="d-grid">
+                <%= f.submit "Send OTP", class: "btn btn-primary btn-lg", 
+                    data: { disable_with: "Sending OTP..." } %>
+              </div>
+            <% end %>
+          <% else %>
+            <div class="alert alert-warning">
+              Please refresh the page to continue.
+            </div>
+          <% end %>
+        </div>
 
         <hr>
         <div class="text-center">
@@ -42,3 +98,27 @@
     </div>
   </div>
 </div>
+
+<script>
+function showEmailLogin() {
+  document.getElementById('email-login').style.display = 'block';
+  document.getElementById('phone-login').style.display = 'none';
+  
+  // Update active tab
+  document.querySelectorAll('.nav-link').forEach(link => {
+    link.classList.remove('active');
+  });
+  event.target.classList.add('active');
+}
+
+function showPhoneLogin() {
+  document.getElementById('email-login').style.display = 'none';
+  document.getElementById('phone-login').style.display = 'block';
+  
+  // Update active tab
+  document.querySelectorAll('.nav-link').forEach(link => {
+    link.classList.remove('active');
+  });
+  event.target.classList.add('active');
+}
+</script>

@@ -1,9 +1,16 @@
 Rails.application.routes.draw do
   get "home/index"
   devise_for :users, controllers: {
-    omniauth_callbacks: "users/omniauth_callbacks"
-    # Use Devise default controllers for all other actions
+    omniauth_callbacks: "users/omniauth_callbacks",
+    sessions: "users/sessions"
   }
+  
+  # Phone authentication routes within Devise scope
+  devise_scope :user do
+    get '/phone_otp_verification', to: 'users/sessions#phone_otp_verification', as: :phone_otp_verification
+    post '/verify_phone_otp', to: 'users/sessions#verify_phone_otp'
+    post '/resend_phone_otp', to: 'users/sessions#resend_phone_otp'
+  end
   # Legal pages
   get "/terms", to: "legal#terms", as: :terms
   get "/privacy", to: "legal#privacy", as: :privacy
