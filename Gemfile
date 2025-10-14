@@ -80,7 +80,7 @@ group :development do
   gem "web-console"
 end
 
-gem "rack-attack", "~> 6.7"
+gem "rack-attack", "~> 6.8"
 
 # Local GeoIP lookups via MaxMind GeoLite2 database
 gem "maxminddb"
