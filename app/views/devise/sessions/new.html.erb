@@ -2,15 +2,23 @@
   <div class="col-md-6">
     <div class="card">
       <div class="card-header">
-        <h2 class="text-center mb-0">Log in</h2>
-        <ul class="nav nav-tabs card-header-tabs" role="tablist">
+        <h2 class="text-center mb-3">Log in</h2>
+        <ul class="nav nav-tabs nav-fill" role="tablist">
           <li class="nav-item" role="presentation">
             <button class="nav-link <%= 'active' unless params[:phone_login] %>" 
-                    onclick="showEmailLogin()" type="button">Email</button>
+                    id="email-tab" data-bs-toggle="tab" data-bs-target="#email-login" 
+                    type="button" role="tab" aria-controls="email-login" 
+                    aria-selected="<%= 'true' unless params[:phone_login] %>">
+              <i class="bi bi-envelope me-2"></i>Email
+            </button>
           </li>
           <li class="nav-item" role="presentation">
             <button class="nav-link <%= 'active' if params[:phone_login] %>" 
-                    onclick="showPhoneLogin()" type="button">Phone</button>
+                    id="phone-tab" data-bs-toggle="tab" data-bs-target="#phone-login" 
+                    type="button" role="tab" aria-controls="phone-login" 
+                    aria-selected="<%= 'true' if params[:phone_login] %>">
+              <i class="bi bi-phone me-2"></i>Phone
+            </button>
           </li>
         </ul>
       </div>
@@ -18,15 +26,18 @@
         <%= render "shared/flash_messages" %>
         
         <!-- Email Login Form -->
-        <div id="email-login" style="<%= 'display: none;' if params[:phone_login] %>">
-          <% if resource.present? %>
-            <%# IMPORTANT: data-turbo="false" for proper Devise redirect %>
-            <%= form_for(resource, as: resource_name, url: session_path(resource_name), 
-                html: { class: "needs-validation", novalidate: true, data: { turbo: false } }) do |f| %>
+        <div class="tab-content">
+          <div class="tab-pane fade <%= 'show active' unless params[:phone_login] %>" 
+               id="email-login" role="tabpanel" aria-labelledby="email-tab">
+            <% if resource.present? %>
+              <%# IMPORTANT: data-turbo="false" for proper Devise redirect %>
+              <%= form_for(resource, as: resource_name, url: session_path(resource_name), 
+                  html: { class: "needs-validation", novalidate: true, data: { turbo: false } }) do |f| %>
               <div class="mb-3">
                 <%= f.label :email, class: "form-label" %>
                 <%= f.email_field :email, autofocus: true, autocomplete: "email", 
-                    class: "form-control", required: true %>
+                    class: "form-control", required: true, 
+                    placeholder: "Enter your email address" %>
                 <div class="invalid-feedback">
                   Please provide a valid email.
                 </div>
@@ -35,7 +46,8 @@
               <div class="mb-3">
                 <%= f.label :password, class: "form-label" %>
                 <%= f.password_field :password, autocomplete: "current-password", 
-                    class: "form-control", required: true %>
+                    class: "form-control", required: true, 
+                    placeholder: "Enter your password" %>
                 <div class="invalid-feedback">
                   Please provide your password.
                 </div>
@@ -60,12 +72,13 @@
           <% end %>
         </div>
         
-        <!-- Phone Login Form -->
-        <div id="phone-login" style="<%= 'display: none;' unless params[:phone_login] %>">
-          <% if resource.present? %>
-            <%# IMPORTANT: data-turbo="false" for proper Devise redirect %>
-            <%= form_for(resource, as: resource_name, url: session_path(resource_name), 
-                html: { data: { turbo: false } }) do |f| %>
+          <!-- Phone Login Form -->
+          <div class="tab-pane fade <%= 'show active' if params[:phone_login] %>" 
+               id="phone-login" role="tabpanel" aria-labelledby="phone-tab">
+            <% if resource.present? %>
+              <%# IMPORTANT: data-turbo="false" for proper Devise redirect %>
+              <%= form_for(resource, as: resource_name, url: session_path(resource_name), 
+                  html: { data: { turbo: false } }) do |f| %>
               <%= f.hidden_field :phone_login, value: "true" %>
               
               <div class="mb-3">
@@ -74,20 +87,43 @@
                     placeholder: "+91XXXXXXXXXX", required: true, 
                     autocomplete: "tel" %>
                 <div class="form-text">
-                  Enter your registered phone number
+                  <i class="bi bi-info-circle me-1"></i>
+                  Enter your registered phone number. We'll send you an OTP to verify.
                 </div>
               </div>
+              
+              <% if devise_mapping.rememberable? %>
+                <div class="mb-3 form-check">
+                  <%= f.check_box :remember_me, class: "form-check-input" %>
+                  <%= f.label :remember_me, class: "form-check-label" %>
+                </div>
+              <% end %>
               
               <div class="d-grid">
                 <%= f.submit "Send OTP", class: "btn btn-primary btn-lg", 
                     data: { disable_with: "Sending OTP..." } %>
               </div>
+              
+              <!-- Additional info for phone login -->
+              <div class="mt-3">
+                <div class="alert alert-info border-0 bg-light">
+                  <div class="d-flex align-items-center">
+                    <i class="bi bi-shield-check text-primary me-2"></i>
+                    <div>
+                      <small class="text-muted">
+                        <strong>Secure Login:</strong> Your phone number will be verified with a one-time password (OTP) for enhanced security.
+                      </small>
+                    </div>
+                  </div>
+                </div>
+              </div>
             <% end %>
           <% else %>
-            <div class="alert alert-warning">
-              Please refresh the page to continue.
-            </div>
-          <% end %>
+              <div class="alert alert-warning">
+                Please refresh the page to continue.
+              </div>
+            <% end %>
+          </div>
         </div>
 
         <hr>
@@ -99,26 +135,123 @@
   </div>
 </div>
 
-<script>
-function showEmailLogin() {
-  document.getElementById('email-login').style.display = 'block';
-  document.getElementById('phone-login').style.display = 'none';
-  
-  // Update active tab
-  document.querySelectorAll('.nav-link').forEach(link => {
-    link.classList.remove('active');
-  });
-  event.target.classList.add('active');
+<!-- Enhanced Tab Styling -->
+<style>
+.nav-tabs {
+  border-bottom: 2px solid #dee2e6;
+  margin-bottom: 1.5rem;
 }
 
-function showPhoneLogin() {
-  document.getElementById('email-login').style.display = 'none';
-  document.getElementById('phone-login').style.display = 'block';
-  
-  // Update active tab
-  document.querySelectorAll('.nav-link').forEach(link => {
-    link.classList.remove('active');
-  });
-  event.target.classList.add('active');
+.nav-tabs .nav-link {
+  border: none;
+  border-radius: 0.5rem 0.5rem 0 0;
+  color: #6c757d;
+  font-weight: 500;
+  padding: 0.75rem 1.5rem;
+  transition: all 0.3s ease;
+  background: transparent;
+  position: relative;
 }
+
+.nav-tabs .nav-link:hover {
+  border-color: transparent;
+  color: #495057;
+  background-color: #f8f9fa;
+}
+
+.nav-tabs .nav-link.active {
+  color: #0d6efd;
+  background-color: #fff;
+  border-color: #dee2e6 #dee2e6 #fff;
+  border-bottom: 2px solid #0d6efd;
+  font-weight: 600;
+}
+
+.nav-tabs .nav-link.active::before {
+  content: '';
+  position: absolute;
+  bottom: -2px;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background-color: #0d6efd;
+}
+
+.nav-tabs .nav-link i {
+  font-size: 1.1rem;
+}
+
+.tab-content {
+  min-height: 200px;
+}
+
+.tab-pane {
+  padding: 0.5rem 0;
+}
+
+/* Specific styling for phone tab to reduce spacing */
+#phone-login {
+  padding-bottom: 0;
+}
+
+#phone-login .form-control {
+  margin-bottom: 1rem;
+}
+
+#phone-login .btn {
+  margin-bottom: 1rem;
+}
+
+#phone-login .alert {
+  margin-bottom: 1rem;
+  padding: 0.75rem;
+}
+
+/* Ensure consistent spacing between tabs */
+.tab-content {
+  display: flex;
+  flex-direction: column;
+}
+
+.tab-pane {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+}
+
+/* Mobile responsiveness */
+@media (max-width: 576px) {
+  .nav-tabs .nav-link {
+    padding: 0.5rem 1rem;
+    font-size: 0.9rem;
+  }
+  
+  .nav-tabs .nav-link i {
+    font-size: 1rem;
+  }
+}
+
+/* Focus states for accessibility */
+.nav-tabs .nav-link:focus {
+  outline: 2px solid #0d6efd;
+  outline-offset: 2px;
+}
+</style>
+
+<script>
+// Initialize Bootstrap tabs if not already initialized
+document.addEventListener('DOMContentLoaded', function() {
+  // Ensure Bootstrap tabs are properly initialized
+  const tabTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tab"]'));
+  tabTriggerList.forEach(function (tabTriggerEl) {
+    new bootstrap.Tab(tabTriggerEl);
+  });
+  
+  // Add smooth transitions
+  const tabPanes = document.querySelectorAll('.tab-pane');
+  tabPanes.forEach(pane => {
+    pane.style.transition = 'opacity 0.3s ease-in-out';
+  });
+});
 </script>
