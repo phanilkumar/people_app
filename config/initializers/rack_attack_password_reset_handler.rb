@@ -2,7 +2,7 @@
 
 # Custom middleware to handle Rack Attack responses for password reset requests
 # This ensures users get proper feedback when rate limits are hit
-require_relative 'rack_attack_handler_base'
+require_relative "rack_attack_handler_base"
 
 class RackAttackPasswordResetHandler < RackAttackHandlerBase
   protected

@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 # config/initializers/rack_attack_handler.rb
-require_relative 'rack_attack_handler_base'
+require_relative "rack_attack_handler_base"
 
 class RackAttackHandler < RackAttackHandlerBase
   protected

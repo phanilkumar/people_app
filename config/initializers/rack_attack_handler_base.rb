@@ -13,11 +13,11 @@ class RackAttackHandlerBase
     if status == 429 && should_handle?(env)
       handle_rate_limit(env, headers, response)
     else
-      [status, headers, response]
+      [ status, headers, response ]
     end
   rescue => e
     Rails.logger.error "[#{self.class.name}] Error: #{e.message}"
-    [status, headers, response]
+    [ status, headers, response ]
   end
 
   protected
@@ -41,11 +41,11 @@ class RackAttackHandlerBase
     set_flash_message(env, retry_after)
     close_response_body(response)
 
-    [302, redirect_headers(env, retry_after), []]
+    [ 302, redirect_headers(env, retry_after), [] ]
   end
 
   def extract_retry_after(headers, response)
-    return unless headers['Content-Type'].to_s.include?('application/json')
+    return unless headers["Content-Type"].to_s.include?("application/json")
     return unless response.respond_to?(:each)
 
     body = read_body(response)
@@ -75,7 +75,7 @@ class RackAttackHandlerBase
     minutes = (retry_after / 60.0).ceil
     time_text = minutes == 1 ? "1 minute" : "#{minutes} minutes"
     message = "#{error_message_prefix} Please try again in #{time_text}."
-    
+
     env["rack.session"]["flash"] = {
       "flashes" => { "alert" => message },
       "discard" => []
