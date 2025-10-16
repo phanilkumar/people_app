@@ -1,4 +1,5 @@
 # frozen_string_literal: true
+
 # config/initializers/rack_attack_handler_base.rb
 
 # Base class for Rack Attack handlers that provides common functionality
@@ -20,7 +21,7 @@ class RackAttackHandlerBase
     if status == 429 && should_handle?(env)
       handle_rate_limit(env, headers, response)
     else
-      [status, headers, response]
+      [ status, headers, response ]
     end
   rescue => e
     Rails.logger.error "[#{self.class.name}] Error in call: #{e.message}"
@@ -46,19 +47,19 @@ class RackAttackHandlerBase
 
   def handle_rate_limit(env, headers, response)
     Rails.logger.info "[#{self.class.name}] Handling rate limit for #{env['PATH_INFO']}"
-    
+
     retry_after = extract_retry_after(headers, response) || 300
     Rails.logger.info "[#{self.class.name}] Retry after: #{retry_after}s"
-    
+
     set_flash_message(env, retry_after)
     close_response_body(response)
 
     redirect_headers_hash = redirect_headers(env, retry_after)
-    [302, redirect_headers_hash, []]
+    [ 302, redirect_headers_hash, [] ]
   rescue => e
     Rails.logger.error "[#{self.class.name}] Error handling rate limit: #{e.message}"
     # Return a safe redirect even if flash setting failed
-    [302, { "Location" => redirect_path, "Content-Type" => "text/html" }, []]
+    [ 302, { "Location" => redirect_path, "Content-Type" => "text/html" }, [] ]
   end
 
   def extract_retry_after(headers, response)

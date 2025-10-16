@@ -1,6 +1,6 @@
 class Users::SessionsController < Devise::SessionsController
   # Remove ensure_resource from before_action for :new - it conflicts with Devise
-  before_action :configure_sign_in_params, only: [:create]
+  before_action :configure_sign_in_params, only: [ :create ]
 
   # Let Devise handle the new action - don't override unless necessary
   # If you need custom logic, add it here without calling super twice
@@ -26,19 +26,19 @@ class Users::SessionsController < Devise::SessionsController
 
   def phone_otp_verification
     log_verification_page_load
-    
+
     @user = find_pending_user
     return redirect_to_login("Session expired. Please try again.") unless @user
 
     initialize_otp_verification_view
-    
+
     # Generate new OTP if current one is invalid
     generate_new_otp_if_needed if @otp_letters == "---"
   end
 
   def verify_phone_otp
     log_verification_start
-    
+
     @user = find_pending_user
     return redirect_to_login("Session expired. Please try again.") unless @user
 
@@ -113,13 +113,13 @@ class Users::SessionsController < Devise::SessionsController
     @otp_letters = extract_otp_letters
     @otp_data = session[:otp_data]
     @remaining_time = calculate_remaining_time
-    
+
     Rails.logger.info "OTP letters extracted: #{@otp_letters}"
   end
 
   def generate_new_otp_if_needed
     Rails.logger.warn "No valid OTP found, attempting to generate new OTP"
-    
+
     result = OtpService.new(user: @user, session: session).send_otp
 
     if result[:success]
@@ -189,10 +189,10 @@ class Users::SessionsController < Devise::SessionsController
   # Extract OTP letters from session safely
   def extract_otp_letters
     return "---" unless session[:otp_data].is_a?(Hash)
-    
+
     code = session[:otp_data]["code"]
     return "---" unless code.is_a?(String) && code.include?("-")
-    
+
     code.split("-")[0]
   rescue StandardError => e
     Rails.logger.error "Error extracting OTP letters: #{e.message}"
@@ -202,21 +202,21 @@ class Users::SessionsController < Devise::SessionsController
   # Calculate remaining OTP time
   def calculate_remaining_time
     return 0 unless session[:otp_data].is_a?(Hash)
-    
+
     expires_at = session[:otp_data]["expires_at"]
     expires_at = expires_at.to_i if expires_at.is_a?(String)
-    
+
     return 0 unless expires_at.is_a?(Numeric) && expires_at > 0
-    
+
     remaining = Time.at(expires_at) - Time.current
-    [remaining.to_i, 0].max
+    [ remaining.to_i, 0 ].max
   rescue StandardError => e
     Rails.logger.error "Error calculating remaining time: #{e.message}"
     0
   end
 
   def normalize_phone_number(phone_number)
-    phone_number.to_s.gsub(/\D/, '')
+    phone_number.to_s.gsub(/\D/, "")
   end
 
   # ============================================================================
@@ -246,6 +246,6 @@ class Users::SessionsController < Devise::SessionsController
   # ============================================================================
 
   def configure_sign_in_params
-    devise_parameter_sanitizer.permit(:sign_in, keys: [:phone_number, :phone_login])
+    devise_parameter_sanitizer.permit(:sign_in, keys: [ :phone_number, :phone_login ])
   end
 end

@@ -1,8 +1,8 @@
 class OtpService
   # Environment variable configuration with fallback defaults
-  OTP_EXPIRY_MINUTES = ENV.fetch('OTP_EXPIRY_MINUTES', 3).to_i
-  OTP_LENGTH = ENV.fetch('OTP_LENGTH', 7).to_i # ABC-1234 format
-  MAX_ATTEMPTS = ENV.fetch('OTP_MAX_ATTEMPTS', 3).to_i
+  OTP_EXPIRY_MINUTES = ENV.fetch("OTP_EXPIRY_MINUTES", 3).to_i
+  OTP_LENGTH = ENV.fetch("OTP_LENGTH", 7).to_i # ABC-1234 format
+  MAX_ATTEMPTS = ENV.fetch("OTP_MAX_ATTEMPTS", 3).to_i
 
   def initialize(user:, session:)
     @user = user
@@ -11,7 +11,7 @@ class OtpService
 
   def generate_otp
     # Generate ABC-1234 format (3 letters, hyphen, 4 numbers)
-    letters = Array.new(3) { ('A'..'Z').to_a.sample }.join
+    letters = Array.new(3) { ("A".."Z").to_a.sample }.join
     numbers = Array.new(4) { rand(10) }.join
     "#{letters}-#{numbers}"
   end
@@ -120,7 +120,7 @@ class OtpService
     Rails.logger.info "Resending OTP - clearing existing session data"
     # Clear existing OTP data
     @session.delete(:otp_data)
-    
+
     # Generate and send new OTP
     send_otp
   end
@@ -133,7 +133,7 @@ class OtpService
     expires_at_value = expires_at_value.to_i if expires_at_value.is_a?(String)
 
     return true unless expires_at_value.is_a?(Numeric) && expires_at_value > 0
-    
+
     Time.current > Time.at(expires_at_value)
   rescue StandardError => e
     Rails.logger.error "Error checking OTP expiry: #{e.message}"
@@ -148,9 +148,9 @@ class OtpService
     expires_at_value = expires_at_value.to_i if expires_at_value.is_a?(String)
 
     return 0 unless expires_at_value.is_a?(Numeric) && expires_at_value > 0
-    
+
     remaining = Time.at(expires_at_value) - Time.current
-    [remaining.to_i, 0].max
+    [ remaining.to_i, 0 ].max
   rescue StandardError => e
     Rails.logger.error "Error calculating remaining time: #{e.message}"
     0
@@ -164,13 +164,13 @@ class OtpService
 
     # TODO: Integrate with your SMS/WhatsApp service
     # Examples:
-    # 
+    #
     # For Twilio:
     # TwilioService.new.send_sms(@user.phone_number, "Your OTP is: #{otp}")
-    # 
+    #
     # For WhatsApp Business API:
     # WhatsAppService.new.send_message(@user.phone_number, "Your OTP is: #{otp}")
-    # 
+    #
     # For AWS SNS:
     # AwsSnsService.new.send_sms(@user.phone_number, "Your OTP is: #{otp}")
 
@@ -191,7 +191,7 @@ class OtpService
       #   Rails.logger.error "Failed to send OTP: #{e.message}"
       #   false
       # end
-      
+
       true # Temporary - replace with actual implementation
     end
   end
