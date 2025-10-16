@@ -8,64 +8,67 @@
       <div class="card-body">
         <%= render "shared/flash_messages" %>
         
-        <%# Using regular form_tag instead of form_with for better control %>
+        <%# Using regular form_tag for better control %>
         <form action="<%= verify_phone_otp_path %>" method="post" data-turbo="false" id="otp-form">
           <%= hidden_field_tag :authenticity_token, form_authenticity_token %>
           
-          <%# Plain HTML hidden field for the complete OTP - no Rails form helper %>
+          <%# Hidden field for the complete OTP %>
           <input type="hidden" name="otp_code" id="full-otp-code" value="">
           
           <div class="mb-3">
             <label class="form-label text-center d-block">Enter OTP</label>
             <div class="otp-container">
-              <!-- Prefix letters in individual boxes -->
+              <!-- Prefix letters in individual boxes with data attributes -->
               <div class="prefix-boxes">
-                <div class="prefix-box" id="prefix-0"><%= (@otp_letters || "---")[0] %></div>
-                <div class="prefix-box" id="prefix-1"><%= (@otp_letters || "---")[1] %></div>
-                <div class="prefix-box" id="prefix-2"><%= (@otp_letters || "---")[2] %></div>
+                <% 3.times do |i| %>
+                  <div class="prefix-box" 
+                       data-letter="<%= (@otp_letters || '---')[i] %>"
+                       data-index="<%= i %>">
+                    <%= (@otp_letters || '---')[i] %>
+                  </div>
+                <% end %>
               </div>
               
-              <!-- Hyphen in its own box -->
+              <!-- Hyphen separator -->
               <div class="hyphen-box">-</div>
               
-              <!-- OTP digits in individual boxes -->
+              <!-- OTP digit input boxes -->
               <div class="otp-boxes">
-                <input type="text" class="otp-box" maxlength="1" data-index="0" autocomplete="off" inputmode="numeric" pattern="[0-9]*" />
-                <input type="text" class="otp-box" maxlength="1" data-index="1" autocomplete="off" inputmode="numeric" pattern="[0-9]*" />
-                <input type="text" class="otp-box" maxlength="1" data-index="2" autocomplete="off" inputmode="numeric" pattern="[0-9]*" />
-                <input type="text" class="otp-box" maxlength="1" data-index="3" autocomplete="off" inputmode="numeric" pattern="[0-9]*" />
+                <% 4.times do |i| %>
+                  <input type="text" 
+                         class="otp-box" 
+                         maxlength="1" 
+                         data-index="<%= i %>" 
+                         autocomplete="off" 
+                         inputmode="numeric" 
+                         pattern="[0-9]*" 
+                         aria-label="OTP digit <%= i + 1 %>" />
+                <% end %>
               </div>
             </div>
-            <!-- Enhanced Timer Display -->
-            <div class="form-text mt-2">
-              <div id="timer-display" class="text-center">
-                <div class="timer-container">
-                  <span class="badge bg-info" id="countdown-badge">
-                    <i class="bi bi-clock"></i> Time remaining: <span id="timer-text">3:00</span>
-                  </span>
-                  <!-- Progress bar for visual countdown -->
-                  <div class="progress mt-2" style="height: 4px;">
-                    <div class="progress-bar bg-info" id="timer-progress" role="progressbar" style="width: 100%"></div>
-                  </div>
-                </div>
+            
+            <!-- Timer and status messages -->
+            <div class="text-center mt-3">
+              <div id="timer-message" class="text-muted">
+                <i class="bi bi-clock"></i> OTP expires in <span id="timer">--</span>
               </div>
-              <div id="expired-message" class="text-center text-danger mt-2" style="display: none;">
-                <i class="bi bi-exclamation-circle"></i> OTP expired. Please request a new one.
+              <div id="expired-message" class="text-danger" style="display: none;">
+                <i class="bi bi-x-circle"></i> OTP has expired. Please request a new one.
               </div>
-              <div id="warning-message" class="text-center text-warning mt-2" style="display: none;">
+              <div id="warning-message" class="text-warning" style="display: none;">
                 <i class="bi bi-exclamation-triangle"></i> OTP expires in <span id="warning-timer">30</span> seconds!
               </div>
             </div>
             
-            <div class="form-text">
+            <div class="form-text text-center mt-2">
               Enter the last 4 digits of your OTP
             </div>
-            
           </div>
           
           <div class="d-grid mb-3">
             <button type="submit" class="btn btn-primary btn-lg" id="verify-otp-btn">
-              Verify OTP
+              <span id="btn-text">Verify OTP</span>
+              <span id="btn-spinner" class="spinner-border spinner-border-sm ms-2" style="display: none;"></span>
             </button>
           </div>
         </form>
@@ -78,19 +81,9 @@
                     id="resend-btn"
                     disabled>
               <span id="resend-text">Resend OTP</span>
-              <span id="resend-cooldown" style="display: none;">
-                <span class="spinner-border spinner-border-sm me-2"></span>Sending...
-              </span>
+              <span id="resend-cooldown" class="spinner-border spinner-border-sm ms-2" style="display: none;"></span>
             </button>
           </form>
-          
-          <% if @resend_attempts_remaining %>
-            <div class="form-text mt-2 text-muted">
-              <small>
-                <%= @resend_attempts_remaining %> resend attempts remaining
-              </small>
-            </div>
-          <% end %>
         </div>
         
         <div class="text-center mt-3">
@@ -101,90 +94,56 @@
   </div>
 </div>
 
-<!-- CSS for OTP input styling -->
 <style>
-/* Enhanced CSS for Individual OTP Boxes */
+/* OTP Container Styling - Hybrid Approach */
 .otp-container {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  margin: 1rem 0;
+  margin: 1.5rem 0;
 }
 
-.prefix-boxes {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-}
-
-.prefix-box {
-  width: 50px;
-  height: 50px;
-  border: 2px solid #6c757d;
-  border-radius: 12px;
-  text-align: center;
-  font-size: 1.5rem;
-  font-weight: bold;
-  color: #495057;
-  background: linear-gradient(135deg, #e9ecef 0%, #dee2e6 100%);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-  transition: all 0.3s ease;
-}
-
-.hyphen-box {
-  width: 50px;
-  height: 50px;
-  border: 2px solid #6c757d;
-  border-radius: 12px;
-  text-align: center;
-  font-size: 1.5rem;
-  font-weight: bold;
-  color: #6c757d;
-  background: linear-gradient(135deg, #e9ecef 0%, #dee2e6 100%);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-  transition: all 0.3s ease;
-  margin: 0 8px;
-}
-
+.prefix-boxes,
 .otp-boxes {
   display: flex;
   gap: 8px;
   align-items: center;
 }
 
+.prefix-box,
 .otp-box {
   width: 50px;
   height: 50px;
-  border: 2px solid #e9ecef;
+  border: 2px solid #ced4da;
   border-radius: 12px;
   text-align: center;
   font-size: 1.5rem;
   font-weight: bold;
-  color: #495057;
-  background: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   transition: all 0.3s ease;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.prefix-box {
+  background: linear-gradient(135deg, #e9ecef 0%, #dee2e6 100%);
+  color: #495057;
+  cursor: default;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.otp-box {
+  background: white;
+  color: #212529;
+  outline: none;
 }
 
 .otp-box:focus {
   border-color: #0d6efd;
-  outline: none;
-  box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.25);
+  box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25);
   transform: scale(1.05);
   background: #f8f9ff;
-}
-
-.otp-box:not(:placeholder-shown) {
-  border-color: #198754;
-  background: #f0fff4;
-  box-shadow: 0 0 0 2px rgba(25, 135, 84, 0.25);
 }
 
 .otp-box.filled {
@@ -207,6 +166,18 @@
   cursor: not-allowed;
 }
 
+.hyphen-box {
+  width: 20px;
+  height: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  font-weight: bold;
+  color: #6c757d;
+}
+
+/* Enhanced animations from existing implementation */
 @keyframes pulse-success {
   0% { transform: scale(1); }
   50% { transform: scale(1.1); }
@@ -219,383 +190,330 @@
   75% { transform: translateX(5px); }
 }
 
-/* Responsive design */
+/* Timer styling */
+#timer-message,
+#expired-message,
+#warning-message {
+  font-size: 0.9rem;
+  font-weight: 500;
+  padding: 0.5rem;
+  border-radius: 8px;
+}
+
+#warning-message {
+  background-color: #fff3cd;
+  padding: 0.75rem;
+}
+
+#expired-message {
+  background-color: #f8d7da;
+  padding: 0.75rem;
+}
+
+/* Button states */
+#verify-otp-btn:disabled,
+#resend-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Mobile responsive */
 @media (max-width: 576px) {
+  .prefix-box,
+  .otp-box {
+    width: 40px;
+    height: 40px;
+    font-size: 1.2rem;
+  }
+  
+  .hyphen-box {
+    width: 15px;
+    height: 40px;
+    font-size: 1.2rem;
+  }
+  
   .otp-container {
     gap: 4px;
   }
   
-  .otp-box, .prefix-box, .hyphen-box {
-    width: 45px;
-    height: 45px;
-    font-size: 1.3rem;
-  }
-  
-  .prefix-boxes {
+  .prefix-boxes,
+  .otp-boxes {
     gap: 4px;
   }
-  
-  .hyphen-box {
-    margin: 0 4px;
-  }
 }
-
-/* Timer-specific styles */
-.timer-container {
-  margin-bottom: 0.5rem;
-}
-
-#countdown-badge {
-  font-size: 0.9rem;
-  padding: 0.5rem 1rem;
-  transition: all 0.3s ease;
-}
-
-#countdown-badge.expiring {
-  background-color: #dc3545 !important;
-  animation: pulse 1s infinite;
-}
-
-#countdown-badge.warning {
-  background-color: #ffc107 !important;
-  color: #000 !important;
-}
-
-@keyframes pulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.7; }
-}
-
-#timer-progress {
-  transition: width 1s linear;
-}
-
-#resend-btn:disabled {
-  cursor: not-allowed;
-  opacity: 0.6;
-}
-
-#resend-btn .spinner-border-sm {
-  width: 1rem;
-  height: 1rem;
-}
-
 </style>
 
 <script>
-(function() {
-  console.log('OTP verification script with timer loaded');
+document.addEventListener('DOMContentLoaded', function() {
+  const form = document.getElementById('otp-form');
+  const otpBoxes = document.querySelectorAll('.otp-box');
+  const prefixBoxes = document.querySelectorAll('.prefix-box');
+  const fullOtpHidden = document.getElementById('full-otp-code');
+  const verifyBtn = document.getElementById('verify-otp-btn');
+  const btnText = document.getElementById('btn-text');
+  const btnSpinner = document.getElementById('btn-spinner');
+  const resendBtn = document.getElementById('resend-btn');
+  const timerDisplay = document.getElementById('timer');
+  const timerMessage = document.getElementById('timer-message');
+  const expiredMessage = document.getElementById('expired-message');
+  const warningMessage = document.getElementById('warning-message');
+  const warningTimer = document.getElementById('warning-timer');
   
-  // Configuration - should match server-side settings
-  const OTP_EXPIRY_SECONDS = <%= @otp_remaining_time || 180 %>; // 3 minutes default
+  // Get initial remaining time from backend
+  let remainingSeconds = <%= @remaining_time || 0 %>;
+  const RESEND_COOLDOWN_SECONDS = 60;
+  const WARNING_THRESHOLD = 30;
   
-  let otpExpiryTimer = null;
-  
-  // Wait for DOM
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initOTPForm);
-  } else {
-    initOTPForm();
+  // Initialize
+  if (otpBoxes.length > 0) {
+    otpBoxes[0].focus();
   }
   
-  function initOTPForm() {
-    const otpBoxes = document.querySelectorAll('.otp-box');
-    const prefixBoxes = document.querySelectorAll('.prefix-box');
-    const fullOtpHidden = document.getElementById('full-otp-code');
-    const verifyBtn = document.getElementById('verify-otp-btn');
-    const form = document.getElementById('otp-form');
-    const resendBtn = document.getElementById('resend-btn');
-    const resendForm = document.getElementById('resend-form');
-    
-    console.log('OTP Timer initialized:', {
-      expirySeconds: OTP_EXPIRY_SECONDS
-    });
-    
-    if (!otpBoxes.length || !prefixBoxes.length || !fullOtpHidden || !form) {
-      console.error('Required elements not found');
-      return;
-    }
-    
-    // Start OTP expiry timer
-    console.log('About to start OTP expiry timer');
-    startOTPExpiryTimer(OTP_EXPIRY_SECONDS);
-    
-    // Focus on first input
-    otpBoxes[0].focus();
-    
-    // Handle individual OTP box inputs
-    otpBoxes.forEach((box, index) => {
-      box.addEventListener('input', function(e) {
-        let value = e.target.value.replace(/[^0-9]/g, '');
-        e.target.value = value;
-        
-        // Add filled class for visual feedback
-        if (value) {
-          e.target.classList.add('filled');
-          e.target.classList.remove('error');
-        } else {
-          e.target.classList.remove('filled');
-        }
-        
-        // Move to next box if current has value
-        if (value && index < otpBoxes.length - 1) {
-          otpBoxes[index + 1].focus();
-        }
-        
-        // Update hidden field with complete OTP
-        updateHiddenOTP();
-        
-        // Auto-submit when all boxes are filled
-        if (isAllBoxesFilled()) {
-          setTimeout(() => {
-            form.submit();
-          }, 500);
-        }
-      });
+  // Start countdown timer
+  startCountdown();
+  
+  // Handle OTP box inputs
+  otpBoxes.forEach((box, index) => {
+    // Input event
+    box.addEventListener('input', function(e) {
+      let value = e.target.value.replace(/[^0-9]/g, '');
+      e.target.value = value;
       
-      box.addEventListener('keydown', function(e) {
-        // Handle backspace
-        if (e.key === 'Backspace' && !e.target.value && index > 0) {
-          otpBoxes[index - 1].focus();
-        }
-        
-        // Handle arrow keys
-        if (e.key === 'ArrowLeft' && index > 0) {
-          otpBoxes[index - 1].focus();
-        }
-        if (e.key === 'ArrowRight' && index < otpBoxes.length - 1) {
-          otpBoxes[index + 1].focus();
-        }
-      });
-      
-      box.addEventListener('paste', function(e) {
-        e.preventDefault();
-        const pastedData = e.clipboardData.getData('text').replace(/[^0-9]/g, '');
-        const digits = pastedData.slice(0, 4).split('');
-        
-        digits.forEach((digit, i) => {
-          if (otpBoxes[i]) {
-            otpBoxes[i].value = digit;
-            otpBoxes[i].classList.add('filled');
-            otpBoxes[i].classList.remove('error');
-          }
-        });
-        
-        // Focus on next empty box or last box
-        const nextEmptyIndex = digits.length < 4 ? digits.length : 3;
-        if (otpBoxes[nextEmptyIndex]) {
-          otpBoxes[nextEmptyIndex].focus();
-        }
-        
-        updateHiddenOTP();
-        
-        if (isAllBoxesFilled()) {
-          setTimeout(() => {
-            form.submit();
-          }, 500);
-        }
-      });
-    });
-    
-    function updateHiddenOTP() {
-      const prefixLetters = Array.from(prefixBoxes).map(box => box.textContent.trim()).join('');
-      const digits = Array.from(otpBoxes).map(box => box.value).join('');
-      
-      if (digits.length > 0) {
-        const fullOtp = prefixLetters + '-' + digits;
-        fullOtpHidden.value = fullOtp;
-        console.log('OTP updated:', fullOtp);
+      // Visual feedback
+      if (value) {
+        e.target.classList.add('filled');
+        e.target.classList.remove('error');
       } else {
-        fullOtpHidden.value = '';
-      }
-    }
-    
-    function isAllBoxesFilled() {
-      return Array.from(otpBoxes).every(box => box.value.length === 1);
-    }
-    
-    function clearAllBoxes() {
-      otpBoxes.forEach(box => {
-        box.value = '';
-        box.classList.remove('filled', 'error');
-      });
-      fullOtpHidden.value = '';
-    }
-    
-    // Handle form submit
-    form.addEventListener('submit', function(e) {
-      const digits = Array.from(otpBoxes).map(box => box.value).join('');
-      
-      if (digits.length !== 4) {
-        e.preventDefault();
-        alert('Please enter all 4 digits of the OTP');
-        // Focus on first empty box
-        const firstEmpty = Array.from(otpBoxes).find(box => !box.value);
-        if (firstEmpty) firstEmpty.focus();
-        return false;
+        e.target.classList.remove('filled');
       }
       
-      // Ensure hidden field has the complete OTP
+      // Move to next box
+      if (value && index < otpBoxes.length - 1) {
+        otpBoxes[index + 1].focus();
+      }
+      
+      // Update hidden field
       updateHiddenOTP();
       
-      console.log('Form submitting with OTP:', fullOtpHidden.value);
-      
-      // Disable button to prevent double submission
-      verifyBtn.disabled = true;
-      verifyBtn.textContent = 'Verifying...';
-      
-      return true;
+      // Auto-submit when all boxes are filled
+      if (isAllBoxesFilled() && remainingSeconds > 0) {
+        setTimeout(() => {
+          form.requestSubmit();
+        }, 300);
+      }
     });
     
-    // Handle verify button click
-    if (verifyBtn) {
-      verifyBtn.addEventListener('click', function(e) {
-        const digits = Array.from(otpBoxes).map(box => box.value).join('');
-        
-        if (digits.length !== 4) {
+    // Keydown event for navigation
+    box.addEventListener('keydown', function(e) {
+      // Backspace navigation
+      if (e.key === 'Backspace') {
+        if (!e.target.value && index > 0) {
+          otpBoxes[index - 1].focus();
           e.preventDefault();
-          alert('Please enter all 4 digits of the OTP');
-          // Focus on first empty box
-          const firstEmpty = Array.from(otpBoxes).find(box => !box.value);
-          if (firstEmpty) firstEmpty.focus();
-          return false;
         }
-      });
-    }
+      }
+      
+      // Arrow key navigation
+      if (e.key === 'ArrowLeft' && index > 0) {
+        otpBoxes[index - 1].focus();
+        e.preventDefault();
+      }
+      if (e.key === 'ArrowRight' && index < otpBoxes.length - 1) {
+        otpBoxes[index + 1].focus();
+        e.preventDefault();
+      }
+      
+      // Enter key submits form
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        if (isAllBoxesFilled() && remainingSeconds > 0) {
+          form.requestSubmit();
+        }
+      }
+    });
     
-    // Handle resend button
-    if (resendBtn && resendForm) {
-      resendForm.addEventListener('submit', function(e) {
-        if (resendBtn.disabled) {
-          e.preventDefault();
-          return false;
+    // Paste event
+    box.addEventListener('paste', function(e) {
+      e.preventDefault();
+      const pastedData = e.clipboardData.getData('text').replace(/[^0-9]/g, '');
+      const digits = pastedData.slice(0, 4).split('');
+      
+      digits.forEach((digit, i) => {
+        if (otpBoxes[i]) {
+          otpBoxes[i].value = digit;
+          otpBoxes[i].classList.add('filled');
+          otpBoxes[i].classList.remove('error');
         }
-        
-        console.log('Resending OTP...');
-        
-        // Clear all OTP boxes
-        clearAllBoxes();
-        
-        // Re-enable all boxes
-        otpBoxes.forEach(box => {
-          box.disabled = false;
-        });
-        
-        if (verifyBtn) {
-          verifyBtn.disabled = false;
-          verifyBtn.textContent = 'Verify OTP';
-        }
-        
-        // Disable resend button immediately
-        resendBtn.disabled = true;
-        resendBtn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Sending...';
-        
-        // Form will submit naturally
       });
+      
+      // Update hidden field
+      updateHiddenOTP();
+      
+      // Focus on next empty box or last box
+      const nextEmptyIndex = digits.length < 4 ? digits.length : 3;
+      if (otpBoxes[nextEmptyIndex]) {
+        otpBoxes[nextEmptyIndex].focus();
+      }
+      
+      // Auto-submit if all filled
+      if (digits.length === 4 && remainingSeconds > 0) {
+        setTimeout(() => {
+          form.requestSubmit();
+        }, 300);
+      }
+    });
+  });
+  
+  // Update hidden OTP field - READ FROM DATA ATTRIBUTES, NOT DOM TEXT
+  function updateHiddenOTP() {
+    // Get prefix letters from data attributes (NOT from displayed text)
+    const prefixLetters = Array.from(prefixBoxes)
+      .map(box => box.dataset.letter)
+      .join('');
+    
+    // Get digits from input values
+    const digits = Array.from(otpBoxes)
+      .map(box => box.value)
+      .join('');
+    
+    if (digits.length > 0 && prefixLetters.length === 3 && !prefixLetters.includes('-')) {
+      const fullOtp = prefixLetters + '-' + digits;
+      fullOtpHidden.value = fullOtp;
+      console.log('OTP updated:', fullOtp);
+    } else {
+      fullOtpHidden.value = '';
     }
   }
   
-  function startOTPExpiryTimer(seconds) {
-    const timerText = document.getElementById('timer-text');
-    const countdownBadge = document.getElementById('countdown-badge');
-    const timerProgress = document.getElementById('timer-progress');
-    const expiredMessage = document.getElementById('expired-message');
-    const warningMessage = document.getElementById('warning-message');
-    const warningTimer = document.getElementById('warning-timer');
-    const verifyBtn = document.getElementById('verify-otp-btn');
-    const otpBoxes = document.querySelectorAll('.otp-box');
-    
-    if (!timerText) {
-      console.error('Timer text element not found');
+  // Check if all boxes are filled
+  function isAllBoxesFilled() {
+    return Array.from(otpBoxes).every(box => box.value.length === 1);
+  }
+  
+  // Clear all boxes
+  function clearAllBoxes() {
+    otpBoxes.forEach(box => {
+      box.value = '';
+      box.classList.remove('filled', 'error');
+    });
+    fullOtpHidden.value = '';
+    if (otpBoxes.length > 0) {
+      otpBoxes[0].focus();
+    }
+  }
+  
+  // Countdown timer
+  function startCountdown() {
+    if (remainingSeconds <= 0) {
+      handleExpired();
       return;
     }
     
-    console.log('Starting OTP expiry timer with', seconds, 'seconds');
+    updateTimerDisplay();
     
-    let remainingSeconds = seconds;
-    const totalSeconds = seconds;
-    
-    function updateTimer() {
-      if (remainingSeconds <= 0) {
-        // OTP expired
-        clearInterval(otpExpiryTimer);
-        
-        if (countdownBadge) {
-          countdownBadge.style.display = 'none';
-        }
-        if (expiredMessage) {
-          expiredMessage.style.display = 'block';
-        }
-        if (warningMessage) {
-          warningMessage.style.display = 'none';
-        }
-        if (verifyBtn) {
-          verifyBtn.disabled = true;
-          verifyBtn.textContent = 'OTP Expired';
-        }
-        // Disable all OTP boxes
-        otpBoxes.forEach(box => {
-          box.disabled = true;
-        });
-        
-        // Enable resend button when OTP expires
-        const resendBtn = document.getElementById('resend-btn');
-        if (resendBtn) {
-          resendBtn.disabled = false;
-          resendBtn.innerHTML = '<i class="bi bi-arrow-clockwise me-2"></i>Resend OTP';
-        }
-        
-        console.log('OTP expired');
-        return;
-      }
-      
-      const minutes = Math.floor(remainingSeconds / 60);
-      const secs = remainingSeconds % 60;
-      const timeString = minutes + ':' + (secs < 10 ? '0' : '') + secs;
-      
-      timerText.textContent = timeString;
-      console.log('Timer update:', timeString, 'remaining:', remainingSeconds);
-      
-      // Update progress bar
-      if (timerProgress) {
-        const progressPercent = (remainingSeconds / totalSeconds) * 100;
-        timerProgress.style.width = progressPercent + '%';
-      }
-      
-      // Show warning when less than 30 seconds
-      if (remainingSeconds <= 30) {
-        if (countdownBadge) {
-          countdownBadge.classList.add('warning');
-        }
-        if (warningMessage) {
-          warningMessage.style.display = 'block';
-        }
-        if (warningTimer) {
-          warningTimer.textContent = remainingSeconds;
-        }
-      }
-      
-      // Show expiring style when less than 10 seconds
-      if (remainingSeconds <= 10) {
-        if (countdownBadge) {
-          countdownBadge.classList.remove('warning');
-          countdownBadge.classList.add('expiring');
-        }
-      }
-      
+    const interval = setInterval(() => {
       remainingSeconds--;
-    }
-    
-    updateTimer(); // Initial call
-    console.log('Setting up timer interval');
-    otpExpiryTimer = setInterval(updateTimer, 1000);
-    console.log('Timer interval set:', otpExpiryTimer);
+      updateTimerDisplay();
+      
+      // Show warning at 30 seconds
+      if (remainingSeconds === WARNING_THRESHOLD) {
+        showWarning();
+      }
+      
+      // Update warning timer
+      if (remainingSeconds < WARNING_THRESHOLD && remainingSeconds > 0) {
+        warningTimer.textContent = remainingSeconds;
+      }
+      
+      // Handle expiry
+      if (remainingSeconds <= 0) {
+        clearInterval(interval);
+        handleExpired();
+      }
+    }, 1000);
   }
   
+  function updateTimerDisplay() {
+    const minutes = Math.floor(remainingSeconds / 60);
+    const seconds = remainingSeconds % 60;
+    timerDisplay.textContent = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+  }
   
-  // Clean up timers on page unload
-  window.addEventListener('beforeunload', function() {
-    if (otpExpiryTimer) clearInterval(otpExpiryTimer);
+  function showWarning() {
+    timerMessage.style.display = 'none';
+    warningMessage.style.display = 'block';
+  }
+  
+  function handleExpired() {
+    timerMessage.style.display = 'none';
+    warningMessage.style.display = 'none';
+    expiredMessage.style.display = 'block';
+    
+    // Disable verify button
+    verifyBtn.disabled = true;
+    
+    // Enable resend button
+    resendBtn.disabled = false;
+    
+    // Clear all boxes
+    clearAllBoxes();
+    
+    // Disable all input boxes
+    otpBoxes.forEach(box => {
+      box.disabled = true;
+      box.classList.add('error');
+    });
+  }
+  
+  // Form submission
+  form.addEventListener('submit', function(e) {
+    const digits = Array.from(otpBoxes).map(box => box.value).join('');
+    
+    // Validate all 4 digits are entered
+    if (digits.length !== 4) {
+      e.preventDefault();
+      alert('Please enter all 4 digits of the OTP');
+      const firstEmpty = Array.from(otpBoxes).find(box => !box.value);
+      if (firstEmpty) firstEmpty.focus();
+      return false;
+    }
+    
+    // Validate OTP not expired
+    if (remainingSeconds <= 0) {
+      e.preventDefault();
+      alert('OTP has expired. Please request a new one.');
+      return false;
+    }
+    
+    // Ensure hidden field is updated with complete OTP
+    updateHiddenOTP();
+    
+    // Validate hidden field has correct format
+    const fullOtp = fullOtpHidden.value;
+    if (!fullOtp || !fullOtp.match(/^[A-Z]{3}-\d{4}$/)) {
+      e.preventDefault();
+      alert('Invalid OTP format. Please try again.');
+      console.error('Invalid OTP format:', fullOtp);
+      return false;
+    }
+    
+    console.log('Form submitting with OTP:', fullOtp);
+    
+    // Show loading state
+    btnText.textContent = 'Verifying...';
+    btnSpinner.style.display = 'inline-block';
+    verifyBtn.disabled = true;
   });
-  })();
+  
+  // Resend form handling
+  const resendForm = document.getElementById('resend-form');
+  resendForm.addEventListener('submit', function() {
+    const resendText = document.getElementById('resend-text');
+    const resendCooldown = document.getElementById('resend-cooldown');
+    
+    resendText.style.display = 'none';
+    resendCooldown.style.display = 'inline-block';
+    resendBtn.disabled = true;
+  });
+});
 </script>

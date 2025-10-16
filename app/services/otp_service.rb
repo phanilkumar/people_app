@@ -1,6 +1,8 @@
 class OtpService
-  OTP_EXPIRY_MINUTES = 3
-  OTP_LENGTH = 7 # ABC-1234 format
+  # Environment variable configuration with fallback defaults
+  OTP_EXPIRY_MINUTES = ENV.fetch('OTP_EXPIRY_MINUTES', 3).to_i
+  OTP_LENGTH = ENV.fetch('OTP_LENGTH', 7).to_i # ABC-1234 format
+  MAX_ATTEMPTS = ENV.fetch('OTP_MAX_ATTEMPTS', 3).to_i
 
   def initialize(user:, session:)
     @user = user
@@ -8,9 +10,9 @@ class OtpService
   end
 
   def generate_otp
-    # Generate ABC-1234 format
-    letters = (0...3).map { ("A".."Z").to_a[rand(26)] }.join
-    numbers = (0...4).map { rand(10) }.join
+    # Generate ABC-1234 format (3 letters, hyphen, 4 numbers)
+    letters = Array.new(3) { ('A'..'Z').to_a.sample }.join
+    numbers = Array.new(4) { rand(10) }.join
     "#{letters}-#{numbers}"
   end
 
@@ -18,7 +20,7 @@ class OtpService
     otp = generate_otp
     expires_at = Time.current + OTP_EXPIRY_MINUTES.minutes
 
-    # Store in session with string keys (Rails default)
+    # Store in session with STRING keys (Rails session default)
     @session[:otp_data] = {
       "code" => otp,
       "expires_at" => expires_at.to_i,
@@ -29,117 +31,168 @@ class OtpService
     # Force session to be saved
     @session.save if @session.respond_to?(:save)
 
-    # Debug logging
-    Rails.logger.info "OTP generated: #{otp}"
-    Rails.logger.info "OTP stored in session: #{@session[:otp_data].inspect}"
-    Rails.logger.info "Session keys after storing OTP: #{@session.keys.inspect}"
+    Rails.logger.info "OTP generated: #{otp} for user #{@user.id} (expires in #{OTP_EXPIRY_MINUTES} minutes)"
 
-    # Send via your existing messaging service
-    send_otp_message(otp)
+    # Send via messaging service
+    send_result = send_otp_message(otp)
 
-    { success: true, otp: otp, expires_at: expires_at }
+    if send_result
+      { success: true, otp: otp, expires_at: expires_at }
+    else
+      @session.delete(:otp_data)
+      { success: false, message: "Failed to send OTP" }
+    end
   end
 
   def verify_otp(entered_otp)
-    Rails.logger.info "OtpService#verify_otp - Entered OTP: #{entered_otp}"
+    Rails.logger.info "OTP verification - Entered: #{entered_otp}"
 
     otp_data = @session[:otp_data]
-    Rails.logger.info "OtpService#verify_otp - Session OTP data: #{otp_data.inspect}"
+    Rails.logger.info "OTP verification - Session data: #{otp_data.inspect}"
 
-    return { success: false, message: "OTP expired or not found" } unless otp_data
+    # Validate session data exists
+    unless otp_data.is_a?(Hash)
+      Rails.logger.error "OTP data not found or invalid"
+      return { success: false, message: "OTP expired or not found" }
+    end
 
-    # IMPORTANT: Use string keys, not symbol keys!
-    # Rails session stores with string keys by default
+    # Extract data using STRING keys (Rails default)
     stored_code = otp_data["code"]
     expires_at_value = otp_data["expires_at"]
     attempts = otp_data["attempts"] || 0
 
-    Rails.logger.info "OtpService#verify_otp - Stored code: #{stored_code}"
-    Rails.logger.info "OtpService#verify_otp - expires_at value: #{expires_at_value} (type: #{expires_at_value.class})"
+    Rails.logger.info "OTP verification - Stored code: #{stored_code}, attempts: #{attempts}"
 
-    # Convert to integer if it's a string
-    if expires_at_value.is_a?(String)
-      expires_at_value = expires_at_value.to_i
+    # Validate stored code format
+    unless stored_code.is_a?(String) && stored_code.match?(/^[A-Z]{3}-\d{4}$/)
+      Rails.logger.error "OTP data corrupted - invalid code format"
+      @session.delete(:otp_data)
+      return { success: false, message: "OTP data corrupted. Please request a new OTP." }
     end
 
-    # Check if expires_at is present and valid
-    unless expires_at_value && expires_at_value.is_a?(Numeric) && expires_at_value > 0
-      Rails.logger.error "OtpService#verify_otp - OTP data corrupted, expires_at missing or invalid: #{expires_at_value.inspect}"
+    # Convert expires_at to integer if it's a string
+    expires_at_value = expires_at_value.to_i if expires_at_value.is_a?(String)
+
+    # Validate expires_at
+    unless expires_at_value.is_a?(Numeric) && expires_at_value > 0
+      Rails.logger.error "OTP data corrupted - invalid expires_at"
       @session.delete(:otp_data)
-      return { success: false, message: "OTP data corrupted, please request a new OTP" }
+      return { success: false, message: "OTP data corrupted. Please request a new OTP." }
     end
 
     # Check expiry
     if Time.current > Time.at(expires_at_value)
-      Rails.logger.error "OtpService#verify_otp - OTP expired"
+      Rails.logger.error "OTP expired"
       @session.delete(:otp_data)
       return { success: false, message: "OTP has expired" }
     end
 
-    # Verify OTP - compare in uppercase
-    Rails.logger.info "OtpService#verify_otp - Comparing '#{stored_code}' with '#{entered_otp.upcase}'"
+    # Normalize and compare OTPs (case-insensitive)
+    entered_otp_normalized = entered_otp.to_s.upcase.strip
+    stored_code_normalized = stored_code.upcase.strip
 
-    if stored_code == entered_otp.upcase
-      Rails.logger.info "✅ OtpService#verify_otp - OTP verification successful"
+    Rails.logger.info "OTP verification - Comparing: '#{stored_code_normalized}' vs '#{entered_otp_normalized}'"
+
+    if stored_code_normalized == entered_otp_normalized
+      Rails.logger.info "✅ OTP verification successful"
       @session.delete(:otp_data)
       { success: true }
     else
-      Rails.logger.error "❌ OtpService#verify_otp - OTP verification failed"
+      Rails.logger.error "❌ OTP verification failed - Code mismatch"
 
-      # Increment attempts (use string key)
+      # Increment attempts
       attempts += 1
       otp_data["attempts"] = attempts
       @session[:otp_data] = otp_data
 
-      if attempts >= 3
-        Rails.logger.error "OtpService#verify_otp - Too many failed attempts"
+      # Check if max attempts reached
+      if attempts >= MAX_ATTEMPTS
+        Rails.logger.error "Max attempts (#{MAX_ATTEMPTS}) reached"
         @session.delete(:otp_data)
         return { success: false, message: "Too many failed attempts. Please request a new OTP." }
       end
 
-      { success: false, message: "Invalid OTP. #{3 - attempts} attempts remaining." }
+      { success: false, message: "Invalid OTP. #{MAX_ATTEMPTS - attempts} #{(MAX_ATTEMPTS - attempts) == 1 ? 'attempt' : 'attempts'} remaining." }
     end
   end
 
   def resend_otp
+    Rails.logger.info "Resending OTP - clearing existing session data"
     # Clear existing OTP data
     @session.delete(:otp_data)
+    
+    # Generate and send new OTP
     send_otp
   end
 
   def otp_expired?
     otp_data = @session[:otp_data]
-    return true unless otp_data
+    return true unless otp_data.is_a?(Hash)
 
-    expires_at_value = otp_data["expires_at"]  # Use string key
+    expires_at_value = otp_data["expires_at"]
     expires_at_value = expires_at_value.to_i if expires_at_value.is_a?(String)
 
-    return true unless expires_at_value && expires_at_value.is_a?(Numeric) && expires_at_value > 0
+    return true unless expires_at_value.is_a?(Numeric) && expires_at_value > 0
+    
     Time.current > Time.at(expires_at_value)
+  rescue StandardError => e
+    Rails.logger.error "Error checking OTP expiry: #{e.message}"
+    true
   end
 
   def remaining_time
     otp_data = @session[:otp_data]
-    return 0 unless otp_data
+    return 0 unless otp_data.is_a?(Hash)
 
-    expires_at_value = otp_data["expires_at"]  # Use string key
+    expires_at_value = otp_data["expires_at"]
     expires_at_value = expires_at_value.to_i if expires_at_value.is_a?(String)
 
-    return 0 unless expires_at_value && expires_at_value.is_a?(Numeric) && expires_at_value > 0
+    return 0 unless expires_at_value.is_a?(Numeric) && expires_at_value > 0
+    
     remaining = Time.at(expires_at_value) - Time.current
-    [ remaining.to_i, 0 ].max
+    [remaining.to_i, 0].max
+  rescue StandardError => e
+    Rails.logger.error "Error calculating remaining time: #{e.message}"
+    0
   end
 
   private
 
   def send_otp_message(otp)
-    # Integrate with your existing WhatsApp/SMS service
-    # This should call your current messaging service
-    Rails.logger.info "OTP for #{@user.phone_number}: #{otp}"
+    # Log OTP for development (remove in production)
+    Rails.logger.info "Sending OTP to #{@user.phone_number}: #{otp}"
 
-    # TODO: Replace with actual messaging service integration
-    # Example integration:
-    # WhatsAppBusinessService.new.send_otp(@user.phone_number, otp)
-    # SmsService.new.send_otp(@user.phone_number, otp)
+    # TODO: Integrate with your SMS/WhatsApp service
+    # Examples:
+    # 
+    # For Twilio:
+    # TwilioService.new.send_sms(@user.phone_number, "Your OTP is: #{otp}")
+    # 
+    # For WhatsApp Business API:
+    # WhatsAppService.new.send_message(@user.phone_number, "Your OTP is: #{otp}")
+    # 
+    # For AWS SNS:
+    # AwsSnsService.new.send_sms(@user.phone_number, "Your OTP is: #{otp}")
+
+    # Return true for development mode (always succeeds)
+    # In production, return the result from your messaging service
+    if Rails.env.development? || Rails.env.test?
+      true
+    else
+      # Replace with actual service call
+      # Example:
+      # begin
+      #   result = YourMessagingService.send(
+      #     to: @user.phone_number,
+      #     message: "Your OTP is: #{otp}. Valid for #{OTP_EXPIRY_MINUTES} minutes."
+      #   )
+      #   result.success?
+      # rescue => e
+      #   Rails.logger.error "Failed to send OTP: #{e.message}"
+      #   false
+      # end
+      
+      true # Temporary - replace with actual implementation
+    end
   end
 end
