@@ -63,10 +63,20 @@ class Users::SessionsController < Devise::SessionsController
     Rails.logger.info "Resend result: #{result.inspect}"
 
     if result[:success]
-      redirect_to phone_otp_verification_path, notice: "OTP resent successfully"
+      # Track resend count in session for UI feedback (optional)
+      session[:otp_resend_count] ||= 0
+      session[:otp_resend_count] += 1
+
+      redirect_to phone_otp_verification_path,
+        notice: "OTP resent successfully. Please check your phone."
     else
-      redirect_to phone_otp_verification_path, alert: "Failed to resend OTP. Please try again."
+      redirect_to phone_otp_verification_path,
+        alert: "Failed to resend OTP. Please try again."
     end
+  rescue ActionDispatch::Request::Session::DisabledSessionError
+    # This can happen if Rack::Attack blocks the request
+    redirect_to phone_otp_verification_path,
+      alert: "Too many resend attempts. Please wait a moment and try again."
   end
 
   private
@@ -216,7 +226,17 @@ class Users::SessionsController < Devise::SessionsController
   end
 
   def normalize_phone_number(phone_number)
-    phone_number.to_s.gsub(/\D/, "")
+    return if phone_number.nil? || phone_number.to_s.strip.empty?
+
+    digits_only = phone_number.to_s.gsub(/\D/, "")
+    # Take the last 10 digits to ignore leading country/zero prefixes
+    local_ten = digits_only[-10, 10]
+
+    if local_ten&.match?(/\A[6-9]\d{9}\z/)
+      "+91#{local_ten}"
+    else
+      phone_number.to_s
+    end
   end
 
   # ============================================================================

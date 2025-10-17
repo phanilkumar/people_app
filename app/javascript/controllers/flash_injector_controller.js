@@ -2,7 +2,7 @@ import { Controller } from "@hotwired/stimulus"
 
 // Moves the global flash alert (from layout) into the Devise login card
 // without changing the Devise view template.
-// Version: 2.0 - Fixed Account Locked message issue
+// Version: 3.0 - Fixed double rendering issue
 export default class extends Controller {
   connect() {
     try {
@@ -54,8 +54,10 @@ export default class extends Controller {
   }
 
   isLoginPage() {
-    // Heuristic: presence of the Devise sessions form
-    return !!document.querySelector('form[action$="/users/sign_in"]')
+    // Heuristic: presence of the Devise sessions form (not OTP verification)
+    const isSessionsPage = !!document.querySelector('form[action$="/users/sign_in"]')
+    const isOtpPage = !!document.querySelector('form[action$="/verify_phone_otp"]')
+    return isSessionsPage && !isOtpPage
   }
 
   extractText(element) {

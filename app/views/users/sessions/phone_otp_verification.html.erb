@@ -6,8 +6,6 @@
         <p class="text-center text-muted mb-0">Enter the OTP sent to <%= @user.phone_number %></p>
       </div>
       <div class="card-body">
-        <%= render "shared/flash_messages" %>
-        
         <%# Using regular form_tag for better control %>
         <form action="<%= verify_phone_otp_path %>" method="post" data-turbo="false" id="otp-form">
           <%= hidden_field_tag :authenticity_token, form_authenticity_token %>
@@ -253,6 +251,8 @@ document.addEventListener('DOMContentLoaded', function() {
   const btnText = document.getElementById('btn-text');
   const btnSpinner = document.getElementById('btn-spinner');
   const resendBtn = document.getElementById('resend-btn');
+  const resendText = document.getElementById('resend-text');
+  const resendCooldown = document.getElementById('resend-cooldown');
   const timerDisplay = document.getElementById('timer');
   const timerMessage = document.getElementById('timer-message');
   const expiredMessage = document.getElementById('expired-message');
@@ -505,12 +505,33 @@ document.addEventListener('DOMContentLoaded', function() {
     verifyBtn.disabled = true;
   });
   
-  // Resend form handling
+  // Resend form handling with cooldown timer
   const resendForm = document.getElementById('resend-form');
-  resendForm.addEventListener('submit', function() {
-    const resendText = document.getElementById('resend-text');
-    const resendCooldown = document.getElementById('resend-cooldown');
+  let resendCooldownSeconds = 30;
+  let resendCooldownInterval;
+  
+  function startResendCooldown() {
+    resendBtn.disabled = true;
+    resendText.textContent = `Resend OTP (${resendCooldownSeconds}s)`;
     
+    resendCooldownInterval = setInterval(function() {
+      resendCooldownSeconds--;
+      resendText.textContent = `Resend OTP (${resendCooldownSeconds}s)`;
+      
+      if (resendCooldownSeconds <= 0) {
+        clearInterval(resendCooldownInterval);
+        resendBtn.disabled = false;
+        resendText.textContent = 'Resend OTP';
+        resendCooldownSeconds = 30; // Reset for next time
+      }
+    }, 1000);
+  }
+  
+  // Start cooldown on page load
+  startResendCooldown();
+  
+  resendForm.addEventListener('submit', function(e) {
+    // Show loading state
     resendText.style.display = 'none';
     resendCooldown.style.display = 'inline-block';
     resendBtn.disabled = true;

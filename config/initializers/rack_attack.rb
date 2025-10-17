@@ -131,6 +131,47 @@ end
   end
 
   # ----------------------------
+  # OTP Resend Throttling
+  # ----------------------------
+
+  # Throttle OTP resend by IP (prevents single IP from spamming)
+  throttle("otp_resend/ip",
+    limit: ENV.fetch("RACK_ATTACK_OTP_RESEND_IP_LIMIT", 10).to_i,
+    period: ENV.fetch("RACK_ATTACK_OTP_RESEND_IP_PERIOD", 3600).to_i.seconds
+  ) do |req|
+    if req.path == "/resend_phone_otp" && req.post?
+      req.ip
+    end
+  end
+
+  # Throttle OTP resend by phone number (prevents targeting specific users)
+  throttle("otp_resend/phone",
+    limit: ENV.fetch("RACK_ATTACK_OTP_RESEND_PHONE_LIMIT", 5).to_i,
+    period: ENV.fetch("RACK_ATTACK_OTP_RESEND_PHONE_PERIOD", 3600).to_i.seconds
+  ) do |req|
+    if req.path == "/resend_phone_otp" && req.post?
+      # Get the phone number from the pending user session
+      user_id = req.session[:pending_phone_user_id]
+      if user_id
+        user = User.find_by(id: user_id)
+        user&.phone_number&.downcase&.presence
+      end
+    end
+  end
+
+  # Throttle OTP resend with short cooldown (prevents rapid-fire requests)
+  throttle("otp_resend/cooldown",
+    limit: 1,
+    period: ENV.fetch("RACK_ATTACK_OTP_RESEND_COOLDOWN", 30).to_i.seconds
+  ) do |req|
+    if req.path == "/resend_phone_otp" && req.post?
+      # Use a combination of IP and session ID for per-user cooldown
+      session_id = req.session.id rescue nil
+      "#{req.ip}:#{session_id}" if session_id
+    end
+  end
+
+  # ----------------------------
   # Responses
   # ----------------------------
   self.throttled_responder = lambda do |request|
