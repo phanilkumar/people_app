@@ -4,7 +4,7 @@
       <div class="card-header">
         <h2 class="text-center mb-0">Sign up</h2>
       </div>
-      <div class="card-body">
+      <div class="card-body" data-controller="password-validator">
         <%= form_for(resource, as: resource_name, url: registration_path(resource_name), html: { class: "needs-validation", novalidate: true }) do |f| %>
           <%= render "devise/shared/error_messages", resource: resource %>
 
@@ -16,7 +16,7 @@
           <% else %>
             <div class="mb-3">
               <%= f.label :name, class: "form-label" %>
-              <%= f.text_field :name, value: name_value, autofocus: true, autocomplete: "name", class: "form-control", required: true %>
+              <%= f.text_field :name, value: name_value, autofocus: true, autocomplete: "name", class: "form-control", required: true, placeholder: "Enter your full name (e.g., John Doe)" %>
               <div class="invalid-feedback">
                 Please provide your name.
               </div>
@@ -30,7 +30,7 @@
           <% else %>
             <div class="mb-3">
               <%= f.label :email, class: "form-label" %>
-              <%= f.email_field :email, value: email_value, autocomplete: "email", class: "form-control", required: true %>
+              <%= f.email_field :email, value: email_value, autocomplete: "email", class: "form-control", required: true, placeholder: "Enter your email address (e.g., john@example.com)" %>
               <div class="invalid-feedback">
                 Please provide a valid email.
               </div>
@@ -43,15 +43,35 @@
               <% if @minimum_password_length %>
                 <small class="text-muted">(<%= @minimum_password_length %> characters minimum)</small>
               <% end %>
-              <%= f.password_field :password, autocomplete: "new-password", class: "form-control", required: true, minlength: @minimum_password_length %>
+              <div class="input-group">
+                <%= f.password_field :password, autocomplete: "new-password", class: "form-control", required: true, minlength: @minimum_password_length, placeholder: "Enter your password", id: "user_password", data: { password_validator_target: "password", action: "input->password-validator#validate keyup->password-validator#validate paste->password-validator#validate" } %>
+                <button class="btn btn-outline-secondary" type="button" id="togglePassword" data-password-validator-target="toggleButton">
+                  <span id="toggleIcon">👁️</span>
+                </button>
+              </div>
+              <div class="form-text">
+                <small class="text-muted">
+                  <span data-password-validator-target="lengthCheck" class="me-2">✓</span>8 chars
+                  <span data-password-validator-target="uppercaseCheck" class="me-2">✓</span>Uppercase
+                  <span data-password-validator-target="lowercaseCheck" class="me-2">✓</span>Lowercase
+                  <span data-password-validator-target="numberCheck" class="me-2">✓</span>Number
+                  <span data-password-validator-target="specialCharCheck" class="me-2">✓</span>Special char
+                </small>
+              </div>
               <div class="invalid-feedback">
                 Password must be at least <%= @minimum_password_length %> characters long.
               </div>
             </div>
 
-            <div class="mb-3">
+            <div class="mb-3" data-password-validator-target="confirmationContainer">
               <%= f.label :password_confirmation, class: "form-label" %>
-              <%= f.password_field :password_confirmation, autocomplete: "new-password", class: "form-control", required: true %>
+              <%= f.password_field :password_confirmation, autocomplete: "new-password", class: "form-control", required: true, placeholder: "Re-enter your password to confirm", id: "user_password_confirmation", data: { password_validator_target: "passwordConfirmation", action: "input->password-validator#validateConfirmation keyup->password-validator#validateConfirmation paste->password-validator#validateConfirmation" } %>
+              <div class="form-text">
+                <small class="text-muted">
+                  <span data-password-validator-target="matchIcon">✓</span>
+                  <span data-password-validator-target="matchStatus">Passwords match</span>
+                </small>
+              </div>
               <div class="invalid-feedback">
                 Please confirm your password.
               </div>
@@ -60,7 +80,7 @@
 
           <div class="mb-3">
             <%= f.label :phone_number, class: "form-label" %>
-            <%= f.telephone_field :phone_number, class: "form-control", placeholder: "+91XXXXXXXXXX or 0XXXXXXXXXX or XXXXXXXXXX", pattern: "(?:\\+91|0)?[6-9]\\d{9}", inputmode: "numeric", autocomplete: "tel", oninput: "this.value=this.value.replace(/[^0-9+]/g,'').replace(/(?!^)\+/g,'')", required: true %>
+            <%= f.telephone_field :phone_number, class: "form-control", placeholder: "Enter your mobile number (e.g., +919876543210 or 9876543210)", pattern: "(?:\\+91|0)?[6-9]\\d{9}", inputmode: "numeric", autocomplete: "tel", oninput: "this.value=this.value.replace(/[^0-9+]/g,'').replace(/(?!^)\+/g,'')", required: true, data: { password_validator_target: "phoneField", action: "input->password-validator#validateAllFields" } %>
             <div class="invalid-feedback">
               Please provide a valid Indian mobile number.
             </div>
@@ -83,7 +103,7 @@
 
           <div class="d-grid">
             <% submit_text = session["devise.oauth_data"].present? ? "Continue" : "Sign up" %>
-            <%= f.submit submit_text, class: "btn btn-primary btn-lg" %>
+            <%= f.submit submit_text, class: "btn btn-primary btn-lg", data: { password_validator_target: "submitButton" } %>
           </div>
         <% end %>
 
